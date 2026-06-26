@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conscious Futures — Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1A1F5B;--purple:#800287;--orange:#E75213;--cream:#F5F1E8;--cream2:#EAE5D9;
+  --text:#1A1F5B;--muted:#6B6B8A;--border:rgba(26,31,91,0.12);--border-strong:rgba(26,31,91,0.25);
+  --surface:#fff;--bg:#F5F1E8;--radius:10px;--shadow:0 2px 12px rgba(26,31,91,0.08);
+}
+body{font-family:"Inter Tight",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6;overflow:hidden}
+.screen{display:none;height:100vh;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+
+/* HOME */
+.home-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;gap:36px;overflow-y:auto}
+.home-logo h1{font-family:"Fraunces",serif;font-size:26px;color:var(--navy);font-weight:400;text-align:center}
+.home-logo p{font-size:12px;color:var(--muted);text-align:center;margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:540px}
+.home-card{background:var(--surface);border-radius:13px;border:1px solid var(--border);padding:20px 18px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .12s;display:flex;flex-direction:column;gap:8px}
+.home-card:hover{border-color:var(--border-strong);box-shadow:var(--shadow);transform:translateY(-2px)}
+.home-card.c-orange{border-left:3px solid var(--orange)}
+.home-card.c-purple{border-left:3px solid var(--purple)}
+.home-card.c-navy{border-left:3px solid var(--navy)}
+.home-card.c-rust{border-left:3px solid #b45309}
+.hc-icon{font-size:20px;line-height:1}
+.hc-title{font-family:"Fraunces",serif;font-size:15px;color:var(--navy);font-weight:400}
+.hc-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.fu-badge{background:rgba(231,82,19,.12);color:var(--orange);font-size:10px;font-weight:500;padding:2px 7px;border-radius:9px;display:none;margin-top:2px;width:fit-content}
+
+/* SHARED HEADER */
+.sh{background:var(--navy);padding:13px 18px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.sh-title{font-family:"Fraunces",serif;color:#fff;font-size:16px;font-weight:400;flex:1}
+.sh-back{background:none;border:none;color:rgba(255,255,255,.7);cursor:pointer;font-size:17px;padding:3px 6px;border-radius:5px;line-height:1}
+.sh-back:hover{color:#fff;background:rgba(255,255,255,.1)}
+.sh-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;font-family:inherit;padding:5px 11px;border-radius:6px;cursor:pointer;transition:background .12s}
+.sh-btn:hover{background:rgba(255,255,255,.22)}
+
+/* FORMS */
+.form-scroll{flex:1;overflow-y:auto;padding:20px}
+.form-scroll::-webkit-scrollbar{width:4px}
+.form-scroll::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:2px}
+.fsec{font-family:"Fraunces",serif;font-size:14px;color:var(--navy);margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.fsec:first-child{margin-top:0}
+.fg{margin-bottom:12px}
+.fl{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.fl .req{color:var(--orange)}
+.fi{width:100%;padding:8px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--navy);font-size:13px;font-family:inherit;outline:none}
+.fi:focus{border-color:var(--purple)}
+.fi.ta{min-height:90px;resize:vertical;line-height:1.6}
+.fu-check{display:flex;align-items:flex-start;gap:10px;padding:13px;border-radius:8px;border:1px solid var(--border);background:var(--cream);cursor:pointer;margin-top:6px}
+.fu-check:hover{border-color:var(--border-strong)}
+.fu-check input{width:17px;height:17px;accent-color:var(--orange);cursor:pointer;flex-shrink:0;margin-top:2px}
+.fu-check-txt{font-size:13px;color:var(--navy)}
+.fu-check-txt small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.form-footer{padding:12px 18px;border-top:1px solid var(--border);background:var(--surface);display:flex;gap:8px;justify-content:flex-end;flex-shrink:0}
+
+/* UPLOAD ZONE */
+.upload-zone{border:1.5px dashed var(--border-strong);border-radius:9px;padding:16px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;background:var(--cream)}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--purple);background:rgba(128,2,135,.04)}
+.upload-zone-icon{font-size:22px;margin-bottom:6px;opacity:.5}
+.upload-zone-txt{font-size:13px;color:var(--navy)}
+.upload-zone-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.upload-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.upload-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;background:var(--surface);border:1px solid var(--border)}
+.upload-item-icon{font-size:16px;flex-shrink:0}
+.upload-item-name{flex:1;font-size:12px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upload-item-size{font-size:10px;color:var(--muted);flex-shrink:0}
+.upload-item-status{font-size:10px;flex-shrink:0}
+.upload-item-rm{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 4px;border-radius:3px;line-height:1}
+.upload-item-rm:hover{color:var(--orange);background:rgba(231,82,19,.08)}
+.processing-bar{height:3px;background:var(--border);border-radius:2px;margin-top:4px;overflow:hidden}
+.processing-fill{height:100%;background:var(--purple);border-radius:2px;transition:width .3s;width:0}
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:7px;border:1px solid var(--border-strong);background:none;color:var(--navy);font-size:12px;font-family:inherit;cursor:pointer;transition:all .12s}
+.btn:hover{background:var(--cream)}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.primary:hover{background:#232880}
+.btn.ai{background:var(--purple);color:#fff;border-color:var(--purple)}
+.btn.ai:hover{background:#6a017a}
+
+/* SEARCH + CONTACT LIST */
+.search-bar{padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.search-bar input{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--cream);color:var(--navy);font-size:13px;font-family:inherit;outline:none}
+.search-bar input:focus{border-color:var(--purple);background:#fff}
+.clist{flex:1;overflow-y:auto;padding:12px 14px}
+.clist::-webkit-scrollbar{width:4px}
+.clist::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:2px}
+.crow{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface);margin-bottom:7px;cursor:pointer;transition:border-color .12s,box-shadow .12s}
+.crow:hover{border-color:var(--border-strong);box-shadow:var(--shadow)}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:500;color:#fff;flex-shrink:0}
+.av-sm{width:34px;height:34px;font-size:11px}
+.av-md{width:40px;height:40px;font-size:13px}
+.av-lg{width:46px;height:46px;font-size:15px}
+.c-name{font-weight:500;font-size:13px;color:var(--navy)}
+.c-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.c-meta{margin-left:auto;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.meet-pill{font-size:10px;color:var(--muted);background:var(--cream);padding:2px 7px;border-radius:7px}
+.fu-dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+
+/* ALL CONTACTS */
+.topbar{padding:9px 14px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.topbar input{flex:1;min-width:140px;padding:7px 10px;border-radius:7px;border:1px solid var(--border);background:var(--cream);color:var(--navy);font-size:13px;font-family:inherit;outline:none}
+.topbar input:focus{border-color:var(--purple);background:#fff}
+.vt{display:flex;gap:3px}
+.vtb{padding:5px 9px;border-radius:6px;border:1px solid var(--border-strong);background:none;color:var(--muted);font-size:11px;font-family:inherit;cursor:pointer;transition:all .12s}
+.vtb:hover{background:var(--cream);color:var(--navy)}
+.vtb.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.stats-row{display:flex;gap:16px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.stat-n{font-family:"Fraunces",serif;font-size:17px;color:var(--navy)}
+.stat-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.grid-content{flex:1;overflow-y:auto;padding:14px}
+.grid-content::-webkit-scrollbar{width:4px}
+.grid-content::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:2px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.card{background:var(--surface);border-radius:10px;border:1px solid var(--border);padding:13px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:var(--border-strong);box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.card-name{font-weight:500;font-size:13px;color:var(--navy)}
+.card-org{font-size:11px;color:var(--muted);margin-top:1px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tag{font-size:10px;padding:2px 7px;border-radius:8px;border:1px solid}
+.tag-li{border-color:rgba(128,2,135,.25);color:var(--purple);background:rgba(128,2,135,.05)}
+.tag-by{border-color:rgba(231,82,19,.25);color:var(--orange);background:rgba(231,82,19,.05)}
+.tag-fu{border-color:rgba(231,82,19,.45);color:var(--orange);background:rgba(231,82,19,.08)}
+.tag-m{border-color:rgba(26,31,91,.18);color:var(--navy);background:rgba(26,31,91,.04)}
+.card-note{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* MAP */
+.map-wrap{flex:1;position:relative;overflow:hidden;display:none}
+#map-canvas{width:100%;height:100%;display:block}
+.map-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(26,31,91,.75);color:rgba(255,255,255,.82);font-size:11px;padding:5px 13px;border-radius:16px;pointer-events:none;white-space:nowrap}
+
+/* FOLLOW-UP */
+.fu-list{flex:1;overflow-y:auto;padding:14px}
+.fu-card{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:9px;border:1px solid var(--border);border-left:3px solid var(--orange);background:var(--surface);margin-bottom:9px;cursor:pointer;transition:box-shadow .12s}
+.fu-card:hover{box-shadow:var(--shadow)}
+.fu-info{flex:1;min-width:0}
+.fu-name{font-weight:500;font-size:13px;color:var(--navy)}
+.fu-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.done-btn{padding:5px 11px;border-radius:6px;border:1px solid var(--border-strong);background:none;color:var(--muted);font-size:11px;font-family:inherit;cursor:pointer;flex-shrink:0}
+.done-btn:hover{background:var(--cream)}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:10px;color:var(--muted);text-align:center;padding:40px}
+.empty-icon{font-size:36px;opacity:.2}
+
+/* DETAIL PANEL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.28);z-index:100;display:none}
+.overlay.on{display:block}
+.panel{position:fixed;right:0;top:0;bottom:0;width:460px;max-width:96vw;background:var(--surface);z-index:101;display:flex;flex-direction:column;border-left:1px solid var(--border);transform:translateX(100%);transition:transform .22s ease}
+.panel.on{transform:translateX(0)}
+.panel-head{padding:16px 16px 13px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0}
+.panel-name{font-family:"Fraunces",serif;font-size:17px;color:var(--navy)}
+.panel-org{font-size:12px;color:var(--muted);margin-top:2px}
+.panel-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;padding:4px;border-radius:4px;line-height:1}
+.panel-close:hover{color:var(--navy);background:var(--cream)}
+.panel-body{flex:1;overflow-y:auto;padding:14px 16px}
+.panel-body::-webkit-scrollbar{width:4px}
+.panel-body::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:2px}
+.psec{margin-bottom:16px}
+.plabel{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:500;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.pfield{font-size:13px;color:var(--navy);line-height:1.6}
+.plink{color:var(--purple);text-decoration:none;font-size:13px}
+.plink:hover{text-decoration:underline}
+.panel-notes{width:100%;min-height:100px;padding:9px 10px;border-radius:7px;border:1px solid var(--border);background:var(--cream);color:var(--navy);font-size:13px;font-family:inherit;resize:vertical;outline:none;line-height:1.6}
+.panel-notes:focus{border-color:var(--purple);background:#fff}
+.past-note{border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:var(--cream)}
+.pn-date{font-size:10px;color:var(--muted);margin-bottom:5px;font-weight:500}
+.pn-text{font-size:12px;color:var(--navy);line-height:1.6;white-space:pre-wrap}
+.pn-docs{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.pn-doc-chip{font-size:10px;color:var(--purple);background:rgba(128,2,135,.06);border:1px solid rgba(128,2,135,.2);padding:2px 7px;border-radius:6px}
+.conn-chip{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:7px;background:var(--cream);border:1px solid var(--border);font-size:12px;color:var(--navy);cursor:pointer;margin-bottom:5px}
+.conn-chip:hover{background:var(--cream2)}
+.conn-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.conn-lbl{font-size:10px;color:var(--muted);min-width:72px}
+.panel-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ai-box{border:1px solid rgba(128,2,135,.2);border-radius:8px;background:rgba(128,2,135,.04);padding:11px;margin-top:8px}
+.ai-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--purple);font-weight:500;margin-bottom:5px}
+.ai-txt{font-size:12px;color:var(--navy);line-height:1.6;white-space:pre-wrap}
+.save-ind{font-size:10px;color:var(--orange);opacity:0;transition:opacity .3s;font-weight:normal;text-transform:none;letter-spacing:0}
+.save-ind.on{opacity:1}
+
+/* MEETING PANEL */
+.mp-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.32);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.mp-overlay.on{display:flex}
+.mp{background:var(--surface);border-radius:14px 14px 0 0;width:100%;max-width:620px;max-height:84vh;display:flex;flex-direction:column;border-top:1px solid var(--border);box-shadow:0 -6px 30px rgba(0,0,0,.14)}
+.mp-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px;flex-shrink:0}
+.mp-info{flex:1}
+.mp-name{font-family:"Fraunces",serif;font-size:15px;color:var(--navy)}
+.mp-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.mp-close{background:none;border:none;font-size:18px;color:var(--muted);cursor:pointer;padding:4px;line-height:1}
+.mp-close:hover{color:var(--navy)}
+.mp-tabs{display:flex;gap:2px;padding:0 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.mtab{padding:8px 13px;border:none;background:none;font-size:12px;font-family:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.mtab:hover{color:var(--navy)}
+.mtab.on{color:var(--purple);border-bottom-color:var(--purple);font-weight:500}
+.mp-body{flex:1;overflow-y:auto;padding:14px 16px}
+.mp-body::-webkit-scrollbar{width:4px}
+.mp-body::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:2px}
+.tab-pane{display:none}
+.tab-pane.on{display:block}
+.mp-foot{padding:10px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-shrink:0}
+.dot-pulse{display:inline-flex;gap:4px;vertical-align:middle;align-items:center}
+.dot-pulse span{width:5px;height:5px;border-radius:50%;background:var(--purple);animation:pulse 1.2s ease-in-out infinite}
+.dot-pulse span:nth-child(2){animation-delay:.2s}
+.dot-pulse span:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{opacity:.2}40%{opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="screen active" id="s-home">
+  <div class="home-wrap">
+    <div class="home-logo">
+      <h1>Conscious Futures</h1>
+      <p>Network Intelligence</p>
+    </div>
+    <div class="home-grid">
+      <div class="home-card c-orange" id="btn-new-contact">
+        <div class="hc-icon">✦</div>
+        <div class="hc-title">New contact</div>
+        <div class="hc-desc">Add someone you just met and capture the context</div>
+      </div>
+      <div class="home-card c-purple" id="btn-new-meeting">
+        <div class="hc-icon">↩</div>
+        <div class="hc-title">Existing contact, new meeting</div>
+        <div class="hc-desc">Log a follow-up conversation with someone already in your network</div>
+      </div>
+      <div class="home-card c-navy" id="btn-view-all">
+        <div class="hc-icon">◉</div>
+        <div class="hc-title">View all contacts</div>
+        <div class="hc-desc">Browse, search, and explore your full network in grid, list, or map view</div>
+      </div>
+      <div class="home-card c-rust" id="btn-followup">
+        <div class="hc-icon">◷</div>
+        <div class="hc-title">Begin follow-up</div>
+        <div class="hc-desc">Contacts you've flagged for outreach</div>
+        <div class="fu-badge" id="fu-badge">0</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">
+      <button id="btn-export" style="background:none;border:1px solid var(--border-strong);color:var(--muted);font-size:12px;font-family:inherit;padding:7px 16px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .12s">↓ Download backup</button>
+      <label id="btn-import-label" style="background:none;border:1px solid var(--border-strong);color:var(--muted);font-size:12px;font-family:inherit;padding:7px 16px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .12s">↑ Restore from backup<input type="file" id="btn-import-input" accept=".json" style="display:none"></label>
+      <span id="import-confirm" style="font-size:11px;color:var(--orange);display:none">Restored ✓</span>
+    </div>
+  </div>
+</div>
+
+<!-- NEW CONTACT -->
+<div class="screen" id="s-new-contact">
+  <div class="sh">
+    <button class="sh-back" id="nc-back">←</button>
+    <span class="sh-title">New contact</span>
+  </div>
+  <div class="form-scroll">
+    <div class="fsec">Who did you meet?</div>
+    <div class="fg"><div class="fl">Full name <span class="req">*</span></div><input class="fi" id="nc-name" placeholder="e.g. Sarah Pritchard"></div>
+    <div class="fg"><div class="fl">Organization / Role</div><input class="fi" id="nc-org" placeholder="e.g. Wash U in St. Louis, Liberatory Systems Scientist"></div>
+    <div class="fg"><div class="fl">LinkedIn or website</div><input class="fi" id="nc-li" placeholder="https://linkedin.com/in/…"></div>
+
+    <div class="fsec">How did you connect?</div>
+    <div class="fg"><div class="fl">Who introduced you / how did you meet?</div><input class="fi" id="nc-by" placeholder="e.g. Aditi Juneja, cold LinkedIn, TED event…"></div>
+    <div class="fg"><div class="fl">People they connected you to</div><input class="fi" id="nc-to" placeholder="Referrals or warm intros they offered"></div>
+
+    <div class="fsec">Notes from this conversation</div>
+    <div class="fg">
+      <div class="fl">Notes</div>
+      <textarea class="fi ta" id="nc-notes" placeholder="Type or paste notes, email context, key themes, impressions…" style="min-height:100px"></textarea>
+    </div>
+
+    <div class="fsec">Documents & transcripts</div>
+    <div class="fg">
+      <div class="fl">Upload any relevant files</div>
+      <div class="fl" style="color:var(--muted);font-weight:400;font-size:11px;margin-top:-2px;margin-bottom:8px">PDFs, text files, Granola exports, LinkedIn PDFs — Claude will read and summarize them</div>
+      <div class="upload-zone" id="nc-upload-zone">
+        <input type="file" id="nc-file-input" multiple accept=".pdf,.txt,.md,.doc,.docx,.csv" style="display:none">
+        <div class="upload-zone-icon">📎</div>
+        <div class="upload-zone-txt">Drop files here or click to browse</div>
+        <div class="upload-zone-sub">PDF, TXT, MD — multiple files supported</div>
+      </div>
+      <div class="upload-list" id="nc-upload-list"></div>
+    </div>
+
+    <div class="fu-check" id="nc-fu-wrap">
+      <input type="checkbox" id="nc-fu">
+      <label for="nc-fu" class="fu-check-txt">Flag for follow-up <small>Check this and they'll appear in your Follow-up queue — a prompt to reach out after your conversation</small></label>
+    </div>
+  </div>
+  <div class="form-footer">
+    <button class="btn" id="nc-cancel">Cancel</button>
+    <button class="btn ai" id="nc-save-enrich">Save + AI research ✦</button>
+    <button class="btn primary" id="nc-save">Save contact</button>
+  </div>
+</div>
+
+<!-- EXISTING CONTACT / NEW MEETING -->
+<div class="screen" id="s-new-meeting">
+  <div class="sh">
+    <button class="sh-back" id="nm-back">←</button>
+    <span class="sh-title">Existing contact — new meeting</span>
+  </div>
+  <div class="search-bar"><input id="nm-search" placeholder="Search by name, org, or keyword…"></div>
+  <div class="clist" id="nm-list"></div>
+</div>
+
+<!-- ALL CONTACTS -->
+<div class="screen" id="s-all">
+  <div class="sh">
+    <button class="sh-back" id="all-back">←</button>
+    <span class="sh-title">All contacts</span>
+    <button class="sh-btn" id="all-map-btn">◉ Map view</button>
+  </div>
+  <div class="topbar">
+    <input id="all-search" placeholder="Search contacts…">
+    <div class="vt">
+      <button class="vtb on" id="vt-grid">⊞ Grid</button>
+      <button class="vtb" id="vt-list">≡ List</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div><div class="stat-n" id="s-total">0</div><div class="stat-l">Contacts</div></div>
+    <div><div class="stat-n" id="s-orgs">0</div><div class="stat-l">Orgs</div></div>
+    <div><div class="stat-n" id="s-ref">0</div><div class="stat-l">Referred in</div></div>
+    <div><div class="stat-n" id="s-meets">0</div><div class="stat-l">Total meetings</div></div>
+  </div>
+  <div class="grid-content" id="all-grid-wrap">
+    <div class="cards-grid" id="all-grid"></div>
+  </div>
+  <div class="map-wrap" id="map-wrap">
+    <canvas id="map-canvas"></canvas>
+    <div class="map-hint">Drag to pan · Scroll to zoom · Click a node to open</div>
+  </div>
+</div>
+
+<!-- FOLLOW-UP -->
+<div class="screen" id="s-followup">
+  <div class="sh">
+    <button class="sh-back" id="fu-back">←</button>
+    <span class="sh-title">Follow-up queue</span>
+  </div>
+  <div id="fu-body" style="flex:1;overflow-y:auto;display:flex;flex-direction:column"></div>
+</div>
+
+<!-- SHARED: DETAIL PANEL -->
+<div class="overlay" id="panel-overlay"></div>
+<div class="panel" id="panel">
+  <div class="panel-head">
+    <div style="display:flex;align-items:center;gap:11px">
+      <div class="av av-lg" id="p-av"></div>
+      <div><div class="panel-name" id="p-name"></div><div class="panel-org" id="p-org"></div></div>
+    </div>
+    <button class="panel-close" id="panel-close">✕</button>
+  </div>
+  <div class="panel-body">
+    <div class="psec">
+      <div class="plabel">Meetings <span class="save-ind" id="save-ind">Saved ✓</span></div>
+      <div id="p-meets-ct" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+    </div>
+    <div class="psec" id="p-li-sec" style="display:none">
+      <div class="plabel">LinkedIn / Website</div>
+      <a class="plink" id="p-li" href="#" target="_blank"></a>
+    </div>
+    <div class="psec">
+      <div class="plabel">Connected through</div>
+      <div class="pfield" id="p-by">—</div>
+    </div>
+    <div class="psec" id="p-to-sec" style="display:none">
+      <div class="plabel">Introductions made</div>
+      <div class="pfield" id="p-to"></div>
+    </div>
+    <div class="psec">
+      <div class="plabel">Latest notes</div>
+      <textarea class="panel-notes" id="p-notes" placeholder="Notes from your most recent conversation…"></textarea>
+    </div>
+    <div class="psec" id="p-past-sec" style="display:none">
+      <div class="plabel">Past meeting notes</div>
+      <div id="p-past"></div>
+    </div>
+    <div class="psec" id="p-conn-sec">
+      <div class="plabel">Network connections</div>
+      <div id="p-conns"></div>
+    </div>
+    <div class="psec">
+      <div class="plabel">Actions</div>
+      <div class="panel-actions">
+        <button class="btn ai" id="p-research">✦ Research</button>
+        <button class="btn" id="p-prep">✦ Prep call</button>
+        <button class="btn" id="p-fu-btn">◷ Flag follow-up</button>
+        <button class="btn" id="p-new-meeting-btn">↩ Log new meeting</button>
+      </div>
+      <div class="ai-box" id="p-ai-box" style="display:none">
+        <div class="ai-lbl">✦ AI</div>
+        <div class="ai-txt" id="p-ai-txt"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MEETING BOTTOM SHEET -->
+<div class="mp-overlay" id="mp-overlay">
+  <div class="mp">
+    <div class="mp-head">
+      <div class="av av-md" id="mp-av"></div>
+      <div class="mp-info">
+        <div class="mp-name" id="mp-name"></div>
+        <div class="mp-meta" id="mp-meta"></div>
+      </div>
+      <button class="mp-close" id="mp-close">✕</button>
+    </div>
+    <div class="mp-tabs">
+      <button class="mtab on" data-tab="new">New meeting notes</button>
+      <button class="mtab" data-tab="past">Past notes</button>
+      <button class="mtab" data-tab="prep">Prep ✦</button>
+    </div>
+    <div class="mp-body">
+      <div class="tab-pane on" id="tab-new">
+        <div class="fg">
+          <div class="fl">Notes from today's conversation</div>
+          <textarea class="fi ta" id="mp-notes" placeholder="Type or paste notes, transcript snippets, key themes…" style="min-height:110px"></textarea>
+        </div>
+        <div class="fg" style="margin-top:10px">
+          <div class="fl">Attach documents or transcript</div>
+          <div class="upload-zone" id="mp-upload-zone">
+            <input type="file" id="mp-file-input" multiple accept=".pdf,.txt,.md,.doc,.docx,.csv" style="display:none">
+            <div class="upload-zone-icon">📎</div>
+            <div class="upload-zone-txt">Drop files here or click to browse</div>
+            <div class="upload-zone-sub">PDF, TXT, Granola exports, LinkedIn PDFs</div>
+          </div>
+          <div class="upload-list" id="mp-upload-list"></div>
+        </div>
+        <div class="fu-check" id="mp-fu-wrap" style="margin-top:8px">
+          <input type="checkbox" id="mp-fu">
+          <label for="mp-fu" class="fu-check-txt">Flag for follow-up <small>Add to your follow-up queue</small></label>
+        </div>
+      </div>
+      <div class="tab-pane" id="tab-past">
+        <div id="mp-past-list"></div>
+      </div>
+      <div class="tab-pane" id="tab-prep">
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button class="btn ai" id="mp-prep-btn">✦ Generate prep card</button>
+          <button class="btn" id="mp-research-btn">✦ Research this person</button>
+        </div>
+        <div id="mp-ai-area"></div>
+      </div>
+    </div>
+    <div class="mp-foot">
+      <button class="btn" id="mp-cancel">Cancel</button>
+      <button class="btn primary" id="mp-save">Save meeting notes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SEED = [{"id": 0, "name": "Sam Pressler", "org": "", "li": "http://sampressler.com/", "by": "", "to": "", "notes": "Loneliness as world decay (closer to starvation and malnourishment) \n\nVery few are living lonely and isolated by choice. \n\nJennifer Brandell - works for Serena (surgeon generals) \n\nInterstitial - jen ", "fu": false, "pov": ""}, {"id": 1, "name": "Julie Tinker", "org": "", "li": "", "by": "", "to": "", "notes": "https://www.together-project.org/", "fu": false, "pov": ""}, {"id": 2, "name": "Kinsey Carlson", "org": "", "li": "https://www.linkedin.com/in/kinsey-carlson/", "by": "", "to": "", "notes": "german based, from US -- did masters in futures // staritng thing on her own // loves futures of work + education work //", "fu": false, "pov": ""}, {"id": 3, "name": "Axel Eriksson", "org": "", "li": "https://www.linkedin.com/in/axel-eriksson-environmental-justice/", "by": "", "to": "", "notes": "Introductions and check-in\nWays to collaborate around the Impact Report \nOther ways to support each other’s work\nNext steps\n--- \ncontent of report - case studies of youth led initatives \nresources fun", "fu": false, "pov": ""}, {"id": 4, "name": "Cecili Wake", "org": "", "li": "", "by": "", "to": "", "notes": "- have things for them to do\n- topics based on capstone\n- miro / mural\n- workbook \n- resources\n- office hours\n- actionable \n- translating theory to practice — need it to be presented as practice — eth", "fu": false, "pov": ""}, {"id": 5, "name": "Adiah, Civics Unplugged", "org": "", "li": "", "by": "", "to": "", "notes": "recruitment: orgs on the ground - rural west\n\n- AI & the future of education + work\n- aging populaton / cognitive crises -- intergenerational rsponsibility\n- health care\n- high school, time bound like", "fu": false, "pov": ""}, {"id": 6, "name": "Stephanie Champi", "org": "", "li": "", "by": "", "to": "", "notes": "narrative infrastructure\n\nrising generation website to be launched soon\nworkign on narrative infrastructure for it\n- no separation between wendy and TFA // for RG she's just been the think tank for it", "fu": false, "pov": ""}, {"id": 7, "name": "Hildreth England", "org": "", "li": "", "by": "", "to": "", "notes": "- there are no futures in foxholes\n- procurement is a secret design lever\n- hospicing modernity \n- clearing the field method - for AI dialogue\n- dicsensus \n\n- Kaitlyn Turner - media lab - intersection", "fu": false, "pov": ""}, {"id": 8, "name": "Amy Nelson", "org": "", "li": "", "by": "", "to": "", "notes": "optimization v. calibration piece she's working on \n-- lost basic elements of two powers, tripolar now --> through a series of micro calibrations \n-- what happens if our brains were optimized for opti", "fu": false, "pov": ""}, {"id": 9, "name": "Shawn Westcott", "org": "", "li": "", "by": "", "to": "", "notes": "https://reachforchange.org/ \nhttp://jacksonclark.net/pages/work-with-us", "fu": false, "pov": ""}, {"id": 10, "name": "Monika (nike futurist)", "org": "", "li": "", "by": "", "to": "", "notes": "Notes from article\n\nThis sense of invulnerability has deep psychological ramifications. If everything is free and nothing matters, then the world and other people exist only to be acted upon, if they ", "fu": false, "pov": ""}, {"id": 11, "name": "Kathy Powers", "org": "", "li": "", "by": "", "to": "", "notes": "- clash b/w tension of AI - professors + students - the moral questions are here", "fu": false, "pov": ""}, {"id": 12, "name": "Eva Oloumi", "org": "", "li": "https://www.linkedin.com/in/evaoloumi/", "by": "", "to": "", "notes": "- started in visual arts, then law, MA business\n- major consulting firms - pwc\n---> co-design practice w graphic fascilitation\n- foundational methodology: systems change + co-design + facilitation\n- n", "fu": false, "pov": ""}, {"id": 13, "name": "Mentor Dida", "org": "", "li": "https://www.linkedin.com/in/mdida/", "by": "", "to": "", "notes": "1. Ashoka, changemakers, gen z changemakers // imagiantion\n2. relational leadership \n3. equitable leadership design + cog sci \n4. traum informed research on changemakers\n5. how do leaders lead in incr", "fu": false, "pov": ""}, {"id": 14, "name": "Tim Fish", "org": "", "li": "", "by": "", "to": "", "notes": "- #1 continue to know is a great conversation -- or if there's actual a real project \n- how are you selling -- make sure you the services your providing are what people really need -- use the convos n", "fu": false, "pov": ""}, {"id": 15, "name": "Cameron Hicky", "org": "", "li": "", "by": "", "to": "", "notes": "- democracy 2076\n- aarp \n- eyldi project management; knowledge product + mixed methods report dissemination process \n- new america series \n- experiential futures sandbox \n- curiosity mobile -- storyte", "fu": false, "pov": ""}, {"id": 16, "name": "Kyla Fullenwider", "org": "", "li": "", "by": "", "to": "", "notes": "- cameron wants and needs some support on this new initative is getting off the ground at NCOC which is new research project building out a new impacts on AI and civic health (project manager / produc", "fu": false, "pov": ""}, {"id": 17, "name": "Nathalie Gullo", "org": "", "li": "", "by": "", "to": "", "notes": "- axis lab in Wash St. Louis - PhD clinical psych in the fall  (Boston)\n- digital chat bot in 400 adolscents \n- rule based AI (not generative); script proved to be effective\n- first part 15 adolscents", "fu": false, "pov": ""}, {"id": 18, "name": "Matthew Pavesich", "org": "", "li": "", "by": "", "to": "", "notes": "- activism x. design x. rhetoric\n- min 6-7 up to 12 - 200 guests over 4 hr period\n- funding for materials -- $100\n- no screens \n- for part of the time -- at least 2x hrs", "fu": false, "pov": ""}, {"id": 19, "name": "Karen Murphy", "org": "", "li": "", "by": "", "to": "", "notes": "- Generation Citizen - Future 250 - write to liz - write blurb futures thinking about 250 + kate barranco \n\n- rachel janfanza - gen z peer - could make intros \n- walton family foundation - survey abou", "fu": false, "pov": ""}, {"id": 20, "name": "Grace Boone", "org": "", "li": "", "by": "", "to": "", "notes": "- also in international development space\n- also USAID\n- bridging space \n- essential partners -- institutions \n- deep sustianed culture systems change \n\n- convene higher ed practioners -- annual conve", "fu": false, "pov": ""}, {"id": 21, "name": "Mark Beam", "org": "", "li": "", "by": "", "to": "", "notes": "- baord of buckminster fuller insitute \n- lumosphere: globally over next 5 years // bringing it to UN or Cop 30 // location absed experience + community\n- pillars: experience itself; community create ", "fu": false, "pov": ""}, {"id": 22, "name": "Tracey + Josh Hopelab", "org": "", "li": "", "by": "", "to": "", "notes": "https://www.future-of-us.com/festival-tabs/overview \n\n- still TBD on emergence, colleague is returnign from Mat leave \n- keep me in midn / chatting with Ali Lee from rithm project, she'll continue to ", "fu": false, "pov": ""}, {"id": 23, "name": "Olivia Vagelos", "org": "", "li": "", "by": "", "to": "", "notes": "- content chapters (pillars: weeks 1-3: designing for connection, foundation setting, designing for feelings/energy, designing relationships; weeks 3-6: containers, architecture and engineering, desig", "fu": false, "pov": ""}, {"id": 24, "name": "Cameron Hicky", "org": "", "li": "", "by": "", "to": "", "notes": "- used to work Cameron Hickey - tech to understand data\n- head of NCOC - enabling active citizenship (conf., infrastructure, org support)\n- Conference: NCOC -- maybe in kentucky (leave DC) \n-", "fu": false, "pov": ""}, {"id": 25, "name": "Stephanie Champi", "org": "", "li": "", "by": "", "to": "", "notes": "- Rick Weissbourd - can morality shift - harvard kennedy school education  (morality doesn't shift much from youth --> olders) -- survey report coming out in june ==> used to be meals on wheels/grocer", "fu": false, "pov": ""}, {"id": 26, "name": "Marie-Claire Graf (Youth Negotiators)", "org": "", "li": "", "by": "", "to": "", "notes": "- youth negotiators academy\n- exclude future gens + young\n- long term focuses on science\n- 100+ countries\n- multi yr training program\n- trauma therapist involved since 2022\n- send experiential futures", "fu": false, "pov": ""}, {"id": 27, "name": "Nicci obert", "org": "", "li": "", "by": "", "to": "", "notes": "- univ of alaska center of excellence DHS project - future of artic x climate change // future of arctic trafficing \n- immersive futures workshop (adam design futures - new director in january)\n    - ", "fu": false, "pov": ""}, {"id": 28, "name": "Rebecca Shulman", "org": "", "li": "", "by": "", "to": "", "notes": "", "fu": false, "pov": ""}, {"id": 29, "name": "Sarah Pritchard", "org": "", "li": "", "by": "", "to": "", "notes": "- progressive funders doing work on the ground\n- training for grantees\n- Liberatory Business Coaching: Toi Marie Smith, Kelly Diels, Danielle Cohen, Dr. Rocio Rosales Meza, Jessica Lackey, Michelle Wa", "fu": false, "pov": ""}, {"id": 30, "name": "Mitu (Born This Way Foundation)", "org": "", "li": "", "by": "Shadille", "to": "", "notes": "- did campaigning before BTW \n- also applied to ACLU and political consultancy\n- has interest in futurism\n- going to connect me to hercampus to discuss my experience post USAID", "fu": false, "pov": ""}, {"id": 31, "name": "Stephanie Champi", "org": "", "li": "", "by": "", "to": "", "notes": "- Amy Binder \n- ability to create a narrative // orgs that can pay to play\n- Americorp data -- implementation \n- proof of concept -- the university strategy, getting employers to engage with later rec", "fu": false, "pov": ""}, {"id": 32, "name": "Edna Ishayik", "org": "", "li": "https://www.linkedin.com/in/ACoAAAPOcEwBex5fF37hnsTq-PaQWRtGWwVP8P4?miniProfileUrn=urn%3Ali%3Afs_miniProfile%3AACoAAAPOcEwBex5fF37hnsTq-PaQWRtGWwVP8P4", "by": "Kyla Fullenwider", "to": "", "notes": "- Ashley Williams \n- Rachel Janfanza --- engaged to her husbands coworker\n- civic engagement and democracy work -- without elemental components of connection (e.g. networks, knowing neighbors, diversi", "fu": false, "pov": ""}, {"id": 33, "name": "Angela Houton, Patty Davis (AARP)", "org": "", "li": "https://www.linkedin.com/in/angelahoughton/", "by": "", "to": "", "notes": "- bridge planning year - 3 year strategic plans\n- 2025 was first full yr for new CEO\n- intergenerational interst but not yet landed \n- angela: the audience team -- current focus  the next gen of mid-l", "fu": false, "pov": ""}, {"id": 34, "name": "Stephanie Champi", "org": "Rising Generation, Teach for All", "li": "https://www.linkedin.com/in/schampi/", "by": "", "to": "", "notes": "- education non profit sector (teacher, 7th grade math in public schools)\n- emphasis on design, new products, departments, new orgs\n- rising generation on sept 2, 2025 (launch date) very nacent  -- 3 ", "fu": false, "pov": ""}, {"id": 35, "name": "Kevin Costa", "org": "", "li": "https://www.linkedin.com/in/kevin-costa-ph-d-55749b3a/", "by": "", "to": "", "notes": "Center for Civic & Ethics\n- intergenerational dialogue!!!\n- across lines of different\n- 92st Y - dialogue\n- futures protocol - 5 years forward, talk about it in the present", "fu": false, "pov": ""}, {"id": 36, "name": "Rafaela Valencia-Dongo", "org": "", "li": "https://www.linkedin.com/in/rafaelavalenciadongo/", "by": "", "to": "", "notes": "- higher ed design focus - entrepreneurs \n- create programs \n- taught futures program for profs (300) and students (100)\n- the futuure of education radar\n- loves range -- thinks of self as generalist\n", "fu": false, "pov": ""}, {"id": 37, "name": "Tim Fish, Tim Breen", "org": "", "li": "", "by": "", "to": "", "notes": "- new civic\n- for common good embedded in school strategy \n- https://www.futures-happening.com/ -- tim will connect us\n- summer gathering at mcd \n- rothchild foundation = funder\n- independent school f", "fu": false, "pov": ""}, {"id": 38, "name": "Nghia Do", "org": "", "li": "", "by": "", "to": "", "notes": "- fears of the collective - hopeful futures \n- anthropoligists/historians -- on romanticism \n- in his senior spring semester undergrad at standford -- going to NYC for last quarter", "fu": false, "pov": ""}, {"id": 39, "name": "Amy Nelson", "org": "", "li": "", "by": "", "to": "", "notes": "- series w new america \n- \"i see this as a beginning of a new line of work\"", "fu": false, "pov": ""}, {"id": 40, "name": "Shadille Estapan x2", "org": "", "li": "https://www.linkedin.com/in/shadille/", "by": "", "to": "", "notes": "- youth advisory board research -- collaboratory \n- orgs: young activist summit (Geneva) - https://www.youngactivistssummit.org/ \n- kindness and commnity fund at BtWF - https://www.channelkindness.org", "fu": false, "pov": ""}, {"id": 41, "name": "Gyorgi Galik", "org": "Dark Matters Lab", "li": "https://www.linkedin.com/in/gy%C3%B6rgyi-g%C3%A1lik-79a63b49/", "by": "Hildreth", "to": "", "notes": "- structural and systemic forces that are promoting or preventing a sense of agency \n- social ecological systems -- reweaving ourselves, each other, and the planet -- social ecological systems resilie", "fu": false, "pov": ""}, {"id": 42, "name": "Misa Misono", "org": "Obvi", "li": "", "by": "", "to": "", "notes": "", "fu": false, "pov": ""}, {"id": 43, "name": "Lara Hicks", "org": "Protect Democracy", "li": "https://www.linkedin.com/in/larahicks/", "by": "", "to": "", "notes": "- doing a collective action group with gen z from different issue areas and povs --- much like think tank idea\n- doing another gen z report update \n- maybe was doing some work with cogenerate and", "fu": false, "pov": ""}, {"id": 44, "name": "Trisha Prabhu", "org": "", "li": "", "by": "", "to": "", "notes": "1. youth coalition - second cohort\n2. expanding cohort model / new tracks \n3. youth squad - training SM safety to parents + care takers \n4. education - library resoures", "fu": false, "pov": ""}, {"id": 45, "name": "Morgan Bath", "org": "", "li": "", "by": "", "to": "", "notes": "- did OCAD strat foresight\n- invitations to better worlds -- disruptions at other conferences\n- approaching it as practice\n- muscle she's stretching: taking up space\n\nhttps://www.radardao.xyz/ \nhttps:", "fu": false, "pov": ""}, {"id": 46, "name": "Jacob Banobi", "org": "", "li": "https://www.linkedin.com/in/jacob-banobi-b96416112/", "by": "", "to": "", "notes": "- ruth wilson  https://www.versobooks.com/blogs/news/5387-ruth-wilson-gilmore-on-the-infrastructure-of-feeling?srsltid=AfmBOopBNUFSqQ7LmWjmD-n1p7FJ2VxwevCgfgaO5WexJuLas3vpq4TQ \n\n- containers -- infras", "fu": false, "pov": ""}, {"id": 47, "name": "Karen Alexander", "org": "", "li": "https://www.linkedin.com/in/karen-alexander-baltimore/", "by": "", "to": "", "notes": "", "fu": false, "pov": ""}, {"id": 48, "name": "Bareera Rufi", "org": "", "li": "https://www.linkedin.com/in/bareera-rufi-development-practitioner-research/", "by": "", "to": "", "notes": "", "fu": false, "pov": ""}, {"id": 49, "name": "Judi Brown (Civic Makers, Ridiculously Hopeful Futures)", "org": "", "li": "", "by": "", "to": "", "notes": "digital harbor foundation -- baltimore \ncivic futures\nfiascally sponsored \nlocal gov't in CA\ndesign for dignity\nhttps://www.designfordignity.com/ \nhttps://www.harvarduxd.com/", "fu": false, "pov": ""}, {"id": 50, "name": "KaRa Lyn Thrasher", "org": "", "li": "", "by": "", "to": "", "notes": "- takeover, VR native american \n- https://www.encodedatthemet.com/ \n- landscape/environmental scan of think tank / think tank funding \n- Kayla Pilgrim - https://www.civic-success.org/ \n- impact data f", "fu": false, "pov": ""}, {"id": 51, "name": "Zamaan Qureshi x2", "org": "", "li": "", "by": "", "to": "", "notes": "- grappling with AI, what do you make with those comparisons? \n\n - business models similar to SM\n - design - scaffolding similar to SM\n - SB53, RAISE Act -- AI companies publish safety/transparency ca", "fu": false, "pov": ""}, {"id": 52, "name": "Jonelle Simunich", "org": "", "li": "", "by": "", "to": "", "notes": "- from CA\n- architecture\n- engineering/physical environment\n- how do shape spaces v/ shape us v. shape culture\n\n- consulting\n- events\n- thought leadership\n\n- arap foresight team - chris - started\n\n- y", "fu": false, "pov": ""}, {"id": 53, "name": "Matt Hughsam", "org": "CitiesRise", "li": "https://www.linkedin.com/in/matthughsam/", "by": "", "to": "", "notes": "- did grad practicum in nairobi\n- what q's are you exploring\n- haven't been as good about narrative change \n- work grew --> 100,000 direct, 100,000 indirect children\n- south asian indigeous knowledge ", "fu": false, "pov": ""}, {"id": 54, "name": "Nicci obert", "org": "", "li": "", "by": "", "to": "", "notes": "- interested in similar practice of the how of hope, positive futuring \n- anticipation conference \n- zombie apocolype medicine thing", "fu": false, "pov": ""}, {"id": 55, "name": "Ava Smithing", "org": "", "li": "", "by": "", "to": "", "notes": "- she is starting an LLP or LLC for consulting with candidates and breand messaging toward younger people \n- really excited by the curriculum work and wants to support any expansion of imagination wor", "fu": false, "pov": ""}, {"id": 56, "name": "Tara Mandrekar (they them)", "org": "", "li": "", "by": "", "to": "", "notes": "- new door; internships where they get to explore\n- project coordinator, facilitation, design\n\n- pilot w CA community colleges \n- 2 contracts w the district in East Bay in CA, listening w students (al", "fu": false, "pov": ""}, {"id": 57, "name": "Jen Pineau", "org": "McD GGS", "li": "", "by": "", "to": "", "notes": "the center for civics & ethics, GGS", "fu": false, "pov": ""}, {"id": 58, "name": "Diane D'Costa", "org": "IDEO", "li": "ddcosta@ideo.org", "by": "", "to": "", "notes": "", "fu": false, "pov": ""}, {"id": 59, "name": "Lori Abichandani", "org": "", "li": "", "by": "", "to": "", "notes": "- what is the quality of life of person/systems working against humanity + nature\n- public access v. coaching/executives\n\n- it doesn't matter what you have v. experience of what you haven't\n\n- what ha", "fu": false, "pov": ""}, {"id": 60, "name": "Ami Mehta", "org": "", "li": "https://www.linkedin.com/in/ami-d-mehta/", "by": "", "to": "", "notes": "- cringe-yness to foresight\n- embodiment + technology\n- publicly accessible\n\n- mimic childhood experiences - spinning toys, tactility, russian dolls, card short/shuffle, card house, facsimilies of pla", "fu": false, "pov": ""}, {"id": 61, "name": "Michael Weikert", "org": "Center for Creative Impact at Maryland Institute College of Art (MICA)", "li": "https://www.linkedin.com/in/mike-weikert-13b687a/", "by": "Cecili Wake", "to": "Emily Ianoacone—former student, now working for the State of MD, was at HHS, and did a lot of cool i", "notes": "SECOND MEETING NOTES\n\n- Bicentennial is Jan 21\n- Daughter is in Costa Rica nonprofit\n- how do we maintain mission and sustainability\n- we're not preparing painters to be painters/creative thinkers and", "fu": true, "pov": "Professional"}, {"id": 62, "name": "KaRa Lyn Thrasher", "org": "", "li": "", "by": "", "to": "", "notes": "- youth 250 helped her stay not cynical\n-", "fu": false, "pov": ""}, {"id": 63, "name": "Sam Hiner", "org": "", "li": "", "by": "", "to": "", "notes": "pro democracy, 3 -->50 campus across 6 states, AI, broader american dream \n\nAARP for young people \n\nwhat's surpised you most? -- AI age verification", "fu": false, "pov": ""}, {"id": 64, "name": "Tara Mandrekar (they them)", "org": "", "li": "https://www.linkedin.com/in/tara-mandrekar-0a29a11b0/", "by": "", "to": "", "notes": "- studied poli sci & feminism  (intersectionality, media & narrative)\n- systems of power & worlds we experienced \n- honors theses (news asian american women post covid); social media as a form of resi", "fu": false, "pov": ""}, {"id": 65, "name": "Amy Nelson", "org": "", "li": "", "by": "", "to": "", "notes": "- defining human flourishing\n- thinking like a futurist\n- imagining future of human flourishing\n- regulatory recommendation\n\n- longview\n- survival and flourishing fund \n\n- debias-ing futures and views", "fu": false, "pov": ""}, {"id": 66, "name": "Chantale L. Headgeman", "org": "", "li": "", "by": "", "to": "", "notes": "- started off in engineering, wanted to be an inventor\n- Sara Cantor was thesis mentor\n- innovation lab, HCD\n- what does tech serve for people?\n- Morgan Bath\n- poverty alleviation // systems thinkng a", "fu": false, "pov": ""}, {"id": 67, "name": "Isaac Lara", "org": "", "li": "", "by": "", "to": "", "notes": "- concern -- uncle to two neices about how they perceive the future and discuss mental health // saw pre trump v. only trump\n- how do u rebuild // applied to doctorates \n- systematic approach to curri", "fu": false, "pov": ""}, {"id": 68, "name": "Benjamin Nicholson", "org": "", "li": "", "by": "", "to": "", "notes": "In your work, where have you seen futures thinking actually shift behavior or culture—not just inspire people, but change how they operate? \n- where he doesn't see impact: ostensibly progressive non p", "fu": false, "pov": ""}, {"id": 69, "name": "Sandy Glanfield", "org": "Reboot the Future", "li": "", "by": "", "to": "", "notes": "- hosting an event in a farm // people planet \n- podcast ! \n- reconnect in January/spring \n- she was jazzed about the hope/imagination/curriculum stuff", "fu": false, "pov": ""}, {"id": 70, "name": "Kim Townend", "org": "", "li": "https://www.linkedin.com/in/kimtownend/", "by": "", "to": "", "notes": "- UK/US strategist collective\n- FMCG - food based, cosmetic \n- https://www.radardao.xyz/\n-", "fu": false, "pov": ""}, {"id": 71, "name": "Philip Steigman", "org": "", "li": "", "by": "", "to": "", "notes": "Draft Indicators, Practices by Role, and Journey Map", "fu": false, "pov": ""}, {"id": 72, "name": "Dave Hersh", "org": "", "li": "", "by": "", "to": "", "notes": "https://www.linkedin.com/in/karen-murphy-664520241/\n\nbusiness model -- specific; method more generalist; product market fit\n\nteach for america/teach for all -- project design to young people not peopl", "fu": false, "pov": ""}, {"id": 73, "name": "Adam Selzer", "org": "", "li": "", "by": "", "to": "", "notes": "pushed back on the non profits being forced to catastrophize", "fu": false, "pov": ""}, {"id": 74, "name": "Scott Shigeoka x2", "org": "", "li": "", "by": "", "to": "", "notes": "Producer\n\n- large team, large partners -- holding complex system, operaitonal system \n- setting deadlines --- checking in on team members, status updates/support \n- assures message gets to video edito", "fu": false, "pov": ""}, {"id": 75, "name": "Allison Lee Rith Project x 3", "org": "", "li": "", "by": "", "to": "", "notes": "what if -- IDEO // essenture \n\nrevamped our strategy: \n1) changemaker network -- human connecton x tech, tech for the better == summits and sustain relationship/community\n\n2) content studio: thought l", "fu": false, "pov": ""}, {"id": 76, "name": "Victor Udoewa", "org": "", "li": "", "by": "", "to": "", "notes": "- the pluriverse - world of many worlds\n- futures program -- don't always work, the tyranny of hope -- gateway \n- HCD and futures - 101 training in mindsets; 102 process & methodology\n\nexercises - spe", "fu": false, "pov": ""}, {"id": 77, "name": "Chelsea Sheldon x2", "org": "", "li": "", "by": "", "to": "", "notes": "case study \n- believe in what's possible \n\n- modern phltanthropy x imagination \n\n- practical radicals - community organizing \n    - how are organize us toward a future if wcan't magine it \n\n10 wk fell", "fu": false, "pov": ""}, {"id": 78, "name": "Mark Swartz", "org": "", "li": "", "by": "", "to": "", "notes": "- writing a submissionhttps://docs.google.com/forms/d/e/1FAIpQLSed5GuqHMvz-WSu9elWk01NEne0M6IsjBkYQHrxzYMjMOxtjA/viewform- story w changemakers", "fu": false, "pov": ""}, {"id": 79, "name": "Dr. OG", "org": "", "li": "", "by": "", "to": "", "notes": "- Dubai future forum:\n- propagandized grandiose -- power\n- award series\n- the stuff on website/their agenda is propagandized\n- once someone is there, finding all the ways to \n- national focus potentia", "fu": false, "pov": ""}, {"id": 80, "name": "Stuart Candy", "org": "", "li": "https://www.linkedin.com/in/stuartcandy/", "by": "", "to": "", "notes": "- the opportunity + enabling conditions (permission, scaffolding), playfulness, safety/comfort\n\n- materials to imagine differently (game); the thing from the future; combinatorial prompting system\n\n- ", "fu": false, "pov": ""}, {"id": 81, "name": "Tracey Kirui, Joshua Lavra", "org": "Hope Lab Program Strategy", "li": "https://www.linkedin.com/in/traceykirui/", "by": "", "to": "", "notes": "- new CEO, futures emerging \n- Josh knows Scott Shigeoka", "fu": false, "pov": "Hybrid"}, {"id": 82, "name": "Anatola Aroba", "org": "", "li": "", "by": "", "to": "", "notes": "", "fu": false, "pov": "Hybrid"}, {"id": 83, "name": "Scott Shigeoka", "org": "", "li": "", "by": "", "to": "", "notes": "Gaps\n- distribution partnerships (TED talks, curation; BUILDERS; Greater Good Science Center; smaller non profits; future caucus) \n- work w SM manager creative Alex (A is for anxiety) \n\n-- strategic a", "fu": false, "pov": "Professional"}, {"id": 84, "name": "Kim McLear", "org": "", "li": "", "by": "", "to": "", "notes": "frustrated dem 2076, displacement olympics (black women loyal but are getting displaced and will leave US and then progressives won't hold up) \n\nin fairfax/nyc/georgia", "fu": false, "pov": "Professional"}, {"id": 85, "name": "Paul Shattuck", "org": "", "li": "", "by": "", "to": "", "notes": "", "fu": false, "pov": ""}, {"id": 86, "name": "Devon Skerritt x2", "org": "", "li": "", "by": "", "to": "", "notes": "website feedback - \n1. emphaszing menu bar - loved glasses and tag line\n2. toggle bar on portfolio\n3. signature approach, short offerings\n\ngrad school \n-", "fu": false, "pov": ""}, {"id": 87, "name": "Scott Shigeoka", "org": "https://scottshigeoka.com/", "li": "", "by": "", "to": "", "notes": "- rome/Atlanta GA == intergenerational collab, senior living community (near college) -- \n-- connected to future caucus, curiosity mobile (treatment for tv show dear america -- producers queer eye, pb", "fu": false, "pov": ""}, {"id": 88, "name": "Peter Mortifee x2", "org": "", "li": "", "by": "", "to": "", "notes": "- spaciousness \n- nihilism as a charcter on my bus\n- consciousness internall allows me to do my work\n- how i show up is personal and professional; there are boundaries\n- absence of healthy boundaries ", "fu": false, "pov": ""}, {"id": 89, "name": "Gary Cohen", "org": "", "li": "", "by": "", "to": "", "notes": "- inner development goals \n- collective change lab \n- asked about gtown paper", "fu": false, "pov": ""}, {"id": 90, "name": "Marx Wang", "org": "", "li": "", "by": "", "to": "", "notes": "https://www.johnseelybrown.com/", "fu": false, "pov": ""}, {"id": 91, "name": "Jenn Chan", "org": "Department of Imaginary Affairs CA", "li": "", "by": "", "to": "", "notes": "- studied architect\n- exhibit design\n- design as process, not outcome\n- futures brings us out of current reality - possible v not possible\n- imagination - readiness is the barrier -- own vulnerability", "fu": false, "pov": "Professional"}, {"id": 92, "name": "Callie Rojewski x2", "org": "", "li": "", "by": "", "to": "", "notes": "Client Work \n- impact report \n\nOnline--> IRL Parnterships \n- chunkier topics explainers: \n- core pillars from workshops --> substack\n    - report from these  \n\n- future jobs / future business models \n", "fu": false, "pov": "Professional"}, {"id": 93, "name": "Cassie Archdeacon", "org": "Young Futures", "li": "https://www.linkedin.com/in/cassie-archdeacon/", "by": "Tracey and Arianna from Hope Lab", "to": "", "notes": "YF500 - nonprofit scaling of young futures, eco system - two funds 10 orgs $100,000 --- YF academy, in person retreat (orgs serve at least 50% US based youths) -- 18yrs old minimum - 70+ yr olds (inte", "fu": false, "pov": "Hybrid"}, {"id": 94, "name": "Johann Schutte", "org": "", "li": "https://www.linkedin.com/in/johann-schutte-91296065/", "by": "cold linked in after dem 2076", "to": "", "notes": "- reverend\n- IFDF, Oxford/Cambridge Futures online, Univ Houston certificate \n- where is the platform/conferences/\nconversations happening?  -- think piece!!! \n- societal trauma\n\n- how can we make sen", "fu": false, "pov": "Professional"}, {"id": 95, "name": "Anatola Aroba x2", "org": "", "li": "https://www.linkedin.com/in/anatola-araba/", "by": "Tracee Worley", "to": "", "notes": "", "fu": false, "pov": "Hybrid"}, {"id": 96, "name": "George Aye", "org": "Greater Good Studio", "li": "", "by": "", "to": "", "notes": "- specification v. generalization\n- grad degree - UChicago\n- If you imagine studios like ours shaping the next decade of design ethics, what practices or capabilities do you think will define our gene", "fu": false, "pov": "Professional"}, {"id": 97, "name": "Anatola Aroba", "org": "", "li": "https://www.linkedin.com/in/anatola-araba/", "by": "Tracee Worley", "to": "", "notes": "conditioned status \nname explicitly radical imagination, leave how/to do, give example first\n\nhttps://www.r3imagine.io/vision", "fu": false, "pov": "Hybrid"}, {"id": 98, "name": "Charley Johnson", "org": "", "li": "", "by": "linked in", "to": "", "notes": "", "fu": false, "pov": "Professional"}, {"id": 99, "name": "Isabella Bruno", "org": "", "li": "", "by": "linked in", "to": "", "notes": "", "fu": false, "pov": "Professional"}, {"id": 100, "name": "Hildreth England", "org": "", "li": "https://www.linkedin.com/in/hildrethengland/", "by": "Pierce G", "to": "", "notes": "https://netzerocities.app/_content/files/knowledge/4800/dark_matter_labs_governing_together_september_2025_v4.pdf\n\nhttps://darkmatterlabs.org/contact\n\nhttps://superflux.in/index.php/questions/#\n\nhttps", "fu": false, "pov": "Professional"}, {"id": 101, "name": "Tracee Worley", "org": "Radical Futures (former IDEO)", "li": "https://www.linkedin.com/in/traceeworley/", "by": "cold linked in", "to": "", "notes": "https://obvi.com/contact\n\nhttps://www.anticipate.dk/\n\nhttps://www.sitesantafe.org/en/events/cannupa-hanska-luger-surviva/", "fu": false, "pov": "Professional"}, {"id": 102, "name": "Benjamin Nicholson", "org": "Futurism CU Boulder", "li": "https://www.linkedin.com/in/benjamin-nicholson-73906a43/", "by": "Alison Lee", "to": "", "notes": "Alex McDowall - https://en.wikipedia.org/wiki/Alex_McDowell\n\nStuart Candy \n\nScenario suffers collapse / destroy world first, acknowledge anxieties \n\nWhat world emerges in 250 years after in real-world", "fu": false, "pov": "Professional"}, {"id": 103, "name": "Arianna Taboada", "org": "Hopelab", "li": "", "by": "Julie Tinker", "to": "", "notes": "https://www.google.com/books/edition/Measuring_Social_Change/N9iiDwAAQBAJ?hl=en&gbpv=1&printsec=frontcover\n\nhttps://www.youngfutures.org/\n\nhttps://contributionproject.org/", "fu": false, "pov": "Professional"}, {"id": 104, "name": "Chelsea Sheldon", "org": "", "li": "", "by": "Ade/Aditi", "to": "", "notes": "believe in tomorrow MI -- loved and will reconnect in Nov post election", "fu": false, "pov": "Professional"}, {"id": 105, "name": "Lori Abichandani x2", "org": "", "li": "", "by": "", "to": "", "notes": "it's unsafe to place hope\n\nhttps://djerassi.org/\n\ninner architecture - 2 wk process story of your life (essence) -- Sarah, strategist\n\nhttps://www.saradottererstudio.com/\n\nconcept/scope/proposal  (5 h", "fu": false, "pov": "Professional"}, {"id": 106, "name": "Alison Lee", "org": "", "li": "", "by": "", "to": "", "notes": "Ben Nickelson - CU Boulder\nDiane Dacosta - IDEO w young changemakers \n\n3 things pitch of what's activating - 1 crisp - questions? how do we make our imagination - people w prilege? equity? \n\n1. clear ", "fu": false, "pov": "Professional"}, {"id": 107, "name": "Jorge Alvarez", "org": "", "li": "", "by": "circles / Tay / Marx / Active Minds", "to": "", "notes": "", "fu": false, "pov": "Hybrid"}, {"id": 108, "name": "Bipana Dhakal", "org": "", "li": "https://www.linkedin.com/in/bipanadhakal/", "by": "", "to": "", "notes": "", "fu": false, "pov": "Youth POV"}, {"id": 109, "name": "Anna Dardick", "org": "", "li": "", "by": "", "to": "", "notes": "", "fu": false, "pov": "Professional"}, {"id": 110, "name": "Hillary Carey- Just Visions", "org": "", "li": "https://www.linkedin.com/in/hillarycarey/", "by": "", "to": "", "notes": "@ racial just advocates -- why don't you use long term? why do you use? \n\nhttps://www.justvisions.co/_files/ugd/affac3_607474a46c4c492eada4bb0a6745592e.pdf \n\nmanifest the future v. guess / predict the", "fu": false, "pov": "Professional"}, {"id": 111, "name": "Dia - Joint Family", "org": "", "li": "", "by": "", "to": "", "notes": "https://www.linkedin.com/in/alice-bonner-21111383/\n\nhttps://www.bostonbridge.org/membership-sign-up?ss_source=sscampaigns&ss_campaign_id=68a2fc50c5e8827ae8ecf815&ss_email_id=68a5bfde389a33482646ce93&s", "fu": false, "pov": "Professional"}, {"id": 112, "name": "Lori Abichandani", "org": "A big idea", "li": "", "by": "", "to": "", "notes": "", "fu": true, "pov": "Professional"}, {"id": 113, "name": "Dr. Susan Magsamen", "org": "", "li": "https://www.linkedin.com/in/susan-magsamen-6345918/", "by": "Meredith Callanan", "to": "", "notes": "karen alexander\npsych today\nresearch assistant \naspen institute\n2 gen\nyouth leaders in art", "fu": true, "pov": "Professional"}, {"id": 114, "name": "Hannah McDowell", "org": "Canopy -- Social Imagination", "li": "https://www.linkedin.com/in/hannah-mcdowall-9336a3226/", "by": "cold linked in", "to": "", "notes": "Every system is designed for the outcome -- there by design - the narratives that decide where we are now and how to live our lives -- deep narrative\n- all of life is storied; the powers that dominate", "fu": true, "pov": "Professional"}, {"id": 115, "name": "Ashliegh Axios", "org": "Public Servants LLC", "li": "https://www.linkedin.com/in/ashleighaxios/", "by": "", "to": "", "notes": "multidisciplinary groups\npushing beyond own context\nWhat if implementation was the creative part of public service\nThe environment in which u asked -- consistency, transparency", "fu": true, "pov": "Professional"}, {"id": 116, "name": "Adrienne Evans", "org": "United Vision Idaho", "li": "https://www.linkedin.com/in/adrienne-evans-776a5a11/", "by": "", "to": "", "notes": "organizing v. mobilizing\n\nwhat hurts\n\nwhen organizing became an industry\n\n22nd century intiative \n\nhorizons project\n\ndemocracy notes", "fu": true, "pov": "Professional"}, {"id": 117, "name": "Brandon Tran", "org": "ChallengeUS", "li": "", "by": "cold email", "to": "", "notes": "reached 1500, 48 countries; youth voices fill rooms but fall on deaf ears\n\ncivics unplugged, new voters, climate cardinals\n\n2-3 yrs - amazon/macys/brand x civics challenge \nbuilding portfolio toward t", "fu": true, "pov": "Youth POV"}, {"id": 118, "name": "John Brothers", "org": "Philanthropic Leader, Nonprofit CEO, Social Entrepreneur, Public-Private Partner", "li": "https://www.linkedin.com/in/drjohnbrothers/", "by": "Meredith Callanan", "to": "", "notes": "", "fu": true, "pov": "Professional"}, {"id": 119, "name": "Lian Zeitz, x2", "org": "Collective Change Lab", "li": "", "by": "Chris Underhill", "to": "", "notes": "Scaled rate\nNon profit youth led groups\nYouth advisory boards \n\nPackage - \nEach an hr, $500 — based on hourly rate \n1-2 pager\n\nAdvisors give credibility\n\n\nI have an offering -1-2 sessions - cost - the", "fu": true, "pov": "Hybrid"}, {"id": 120, "name": "Laura Lehman", "org": "Designer, evaluator, & facilitator", "li": "https://www.linkedin.com/in/laura-lehman-7b952066/", "by": "", "to": "warm data", "notes": "liberating structures\nemergent strategy\n\nhttps://www.evaluationinnovation.org/wp-content/uploads/2015/03/Adocacy-Strategy-Framework.pdf\n\nhttps://www.frameworksinstitute.org/", "fu": true, "pov": "Professional"}, {"id": 121, "name": "Kerrin Heba Massarueh", "org": "Founder & Executive Director @BMoreAg Foundation", "li": "https://www.linkedin.com/in/kerrin-massarueh-ag/", "by": "LinkedIn / Kim McLear", "to": "", "notes": "\" Why are we chatting  \na. I want a career in the exact space you operate. I wanna know how to get there.  \n72. Is there something you wish you had explored earlier in your career—or something \nyou’re", "fu": false, "pov": "Hybrid"}, {"id": 122, "name": "April Houston", "org": "Knowledge Translation / Comms and Storytelling for Social Change", "li": "https://www.linkedin.com/in/aprilehouston/", "by": "Sarah R. Pritchard", "to": "Jessica Levy -- prof at Wash U", "notes": "- did tv before MSW --> then did MSW and MPH at Wash U, studied violence as a social and public health issue --> worked for CARE\n- academia at an inflection point right now why we're important \n- Rese", "fu": true, "pov": "Professional"}, {"id": 123, "name": "Janiece Mackey", "org": "CEO: Young Aspiring Americans for Social and Political Activism & Research Scien", "li": "https://www.linkedin.com/in/janiece-z-mackey-yaaspa/", "by": "Dr. OG", "to": "", "notes": "lineage of the history of entrepreneurship ; technical assistance and capacity builder; summer programs are in person and course models in person; youth council work and WFD hybrid; send a proposal \n\n", "fu": false, "pov": "Hybrid"}, {"id": 124, "name": "Michael Weikert", "org": "Center for Creative Impact at Maryland Institute College of Art (MICA)", "li": "https://www.linkedin.com/in/mike-weikert-13b687a/", "by": "Cecili Wake", "to": "Emily Ianoacone—former student, now working for the State of MD, was at HHS, and did a lot of cool i", "notes": "- social design literacy\n- practice - JHU, MDA\n- Center for Creative Impact 2.0 of social -- what is innovation look like in a school of art and design? Taking a marketable approach for funding purpos", "fu": true, "pov": "Professional"}, {"id": 125, "name": "Amy J Wilson x2", "org": "Designing Emotionally Intelligent Workplaces | Culture Strategist | Author of Em", "li": "https://www.linkedin.com/in/realamyjwilson/", "by": "Dr. OG", "to": "", "notes": "", "fu": false, "pov": "Professional"}, {"id": 126, "name": "Kevin Hale", "org": "CitiesRise", "li": "https://www.linkedin.com/in/kevin-t-hale/", "by": "Lian Zeitz, Chris Underhill, Matt Hughsman", "to": "TBD from orgs in notes", "notes": "https://decolonizingwealth.com/team/  - \nMental Health America - \nAndrew Frawley - \n\n\nTold me about CitiesRise paths -- often project based work where they pull in folks from the network!", "fu": true, "pov": "Professional"}, {"id": 127, "name": "Ron Leiferman", "org": "TimeLeft", "li": "https://www.linkedin.com/in/ron-leiferman/", "by": "Andrew Roth but not really / I messaged him on LI", "to": "Lauren Cooper", "notes": "Lauren Cooper\nRhoda - Belonging Center\nContent Series - paid \nSubstack possibility? \nDr. Anastasia Karlina Gabriel\n\n\nOpening (to build rapport but transition quickly into substance):\n“Thanks again for", "fu": true, "pov": "Hybrid"}, {"id": 128, "name": "Zakaria", "org": "Leadership development coaching, ECE", "li": "https://www.linkedin.com/in/zakariasherbiny/", "by": "Craig Copeland", "to": "", "notes": "Adam Grant\nFind what is uncomfortable, and do it \nAlso had experience of a year where he asked parents for support and then built his business", "fu": true, "pov": "Professional"}, {"id": 129, "name": "Tim Fish", "org": "Innovation, Independent schools/education", "li": "https://www.linkedin.com/in/tim-fish-1871072/", "by": "Abby", "to": "TBD - L+D, Stop the Stigma", "notes": "Teeth Brushing problems — what people are thinking about when brushing teeth\n“Progress”  \nChange management\nStopping stigma - may need some support part time \nLeadership + design  - https://www.leader", "fu": true, "pov": "Professional"}, {"id": 130, "name": "Laureen Andalib, Judi Brown", "org": "Ridiculously Hopeful Futures - CivicMakers", "li": "https://www.linkedin.com/in/laureenandalib/\nhttps://www.linkedin.com/in/judibrown/", "by": "Cold email / linked in", "to": "", "notes": "Service design and gov’t \nWorkforce development boards\nLived experience \nPersonas  \n\nScenario - AI, incorporates people’s stories incorporates qualitative data and being a liaison to the state. It is ", "fu": true, "pov": "Professional"}, {"id": 131, "name": "Sarah Nemetz (2nd meeting)", "org": "Foundation for Social Connection - Intergenerational Dialogue, AI, Social Connec", "li": "https://www.linkedin.com/in/sarah-nemetz-132b95158/", "by": "N/A (Email reach out)", "to": "", "notes": "● Stigma, ai companion \n● Shifting recruitment - not finding folks who used companion/social bots \n● Using reddit! \n● Review lit review \n○ To-do: Stigma on use of tech/AI for social purposes \n● \n \nAI ", "fu": true, "pov": "Professional"}, {"id": 132, "name": "Sarah R. Pritchard", "org": "Wash U in St. Louis, Liberatory Systems Scientist", "li": "https://www.linkedin.com/in/sarahrpritchard/", "by": "Whitney Caruso", "to": "Skip Designed - https://www.linkedin.com/company/skipnv/about/ \nMelanie Houston\nApril Houston", "notes": "Liberatory systems scientist \nMSW - systems science/dynamics\nCommunity based systems dynamics\nGroup model building\nDon't people please agree to things that you cannot do\n\nBelief is beaten out of you; ", "fu": true, "pov": "Professional"}, {"id": 133, "name": "Rebecca Joy Norlander", "org": "Social Science, Interdiscplinary R&D", "li": "https://www.linkedin.com/in/rebeccajoynorlander/", "by": "Amy Nelson (New America)", "to": "", "notes": "Skills  \n- \nR, quantitative   \n- \nSEO, comms, web design  \n- \nData visualization  \n \nResearch Analyst \n-", "fu": true, "pov": "Professional"}, {"id": 134, "name": "Matt Wizinski", "org": "CMU Transition Design, Univ of Michigan", "li": "https://www.linkedin.com/in/mattwizinsky/", "by": "Dr. OG  thru LinkedIn", "to": "", "notes": "Service Design in Government  \n \n1. Share intro + updates  \na. Background  \ni. \nDone a mix of qualitative/participatory research, strategy and program \ndevelopment,storytelling, strategic foresight, s", "fu": true, "pov": "Professional"}, {"id": 135, "name": "Sara Madgey", "org": "Pearson, Instructional Design", "li": "https://www.linkedin.com/in/saramadgey/", "by": "Craig Copeland", "to": "kim.mcg@rutgers.edu", "notes": "Highlight specifics - International experience\nAwards and recognitions\nSkills / softwares - management (ADO adjor devops, jira, smartsheet)", "fu": true, "pov": "Professional"}, {"id": 136, "name": "Kyla Fullenwider (2nd Meeting)", "org": "CMU Transition Design, formerly HHS w Vivek Murthy", "li": "https://www.linkedin.com/in/kylafullenwider/", "by": "", "to": "", "notes": "Kentucky, partner split \n\nPart time work helping her to develop resilience framework — time line in a couple of weeks starting \nCMU RA rate - $18-20 for maybe 6 hrs a week — maybe til the money runs o", "fu": false, "pov": "Professional"}, {"id": 137, "name": "Wendy Van Norden", "org": "Instructional Design", "li": "https://www.linkedin.com/in/wendyvdesigns/", "by": "Craig Copeland", "to": "", "notes": "https://wendyvdesigns.com/ \n \n1. What i’d do differently \na. Teaching not the path  \n2. Pinpoint the org you want to work for and reach out to volunteer coordination \n3. Portfolio website  \n4. Devon p", "fu": true, "pov": "Professional"}, {"id": 138, "name": "KaRa Lyn Thrasher", "org": "Youth by 250/Made By Us, Center for the Future of Arizona", "li": "https://www.linkedin.com/in/kara-lyn-thrasher/", "by": "Alex Edgar liked my LI post, she reached out via LI", "to": "", "notes": "Youth 250 \nLots of mixed feelings around hope \nShared the framework resonated \nAlso does career coaching on the side \nShe’s in her 30s \n\nListened to me explain the entire framework", "fu": true, "pov": "Youth POV"}, {"id": 139, "name": "Adam Selzer", "org": "Civila", "li": "https://www.linkedin.com/in/aselzer/", "by": "Sara Yang", "to": "", "notes": "9. Share intro + updates  \na. Background  \ni. \nDone a mix of qualitative/participatory research, strategy and program \ndevelopment,storytelling, strategic foresight, social impact centered, \nlearning,", "fu": false, "pov": "Professional"}, {"id": 140, "name": "Mitch Kates (2nd meeting)", "org": "ED at PA Dems", "li": "https://www.linkedin.com/in/mitch-kates-b227403/", "by": "Shawn Westcott", "to": "", "notes": "1. Innovation teams \n2. Bloomberg  \n \nhttps://arena.run/  \nhttps://www.gainpower.org/  \nRisa, Healthy Places By Design - May 1, 2025 \n18. Share intro + updates  \na. Background  \ni. \nDone a mix of qual", "fu": false, "pov": "Professional"}, {"id": 141, "name": "Risa Wilkerson", "org": "Healthy Places By Design", "li": "https://www.linkedin.com/in/risawilkerson/", "by": "Cold email", "to": "", "notes": "Share intro + updates \nBackground \nDone a mix of qualitative/participatory research, strategy and program development,storytelling, strategic foresight, social impact centered, learning, eval, impact ", "fu": true, "pov": "Professional"}, {"id": 142, "name": "Desanka Julia Pinder", "org": "The Conversationalist", "li": "https://www.linkedin.com/in/desanka-julia-pinder-aa413569/", "by": "Jared Fenton", "to": "", "notes": "Online space (POVz - street and talent) + in person space (dinner series)\nSUN philosophy\nImpact measurements", "fu": true, "pov": "Hybrid"}, {"id": 143, "name": "Kacey Mitchell", "org": "Peer Insight", "li": "https://www.linkedin.com/in/mitchellkasey/", "by": "Natalie Foley", "to": "", "notes": "Frog, jump\nLead thru influence > process design strategy \n\nShare intro + updates \nBackground \nDone a mix of qualitative/participatory research, strategy and program development,storytelling, strategic", "fu": true, "pov": "Professional"}, {"id": 144, "name": "Amy Nelson", "org": "New America", "li": "https://www.linkedin.com/in/amy-j-nelson-66679035/", "by": "Erika Gregory (Dem 2076)", "to": "Rebecca Joy Norlander", "notes": "NEW AMERICA sec\nNuclear and AI futures, strategic analysis, better policy for AI and Nuclear Policy\nAI - pilot - human flourishing papers - leverages in house talent, define and distinct from wealth, ", "fu": true, "pov": "Professional"}, {"id": 145, "name": "Janet Oh", "org": "Cogenerate", "li": "https://www.linkedin.com/in/janetsoh/", "by": "Caroline Klibanoff", "to": "", "notes": "Share intro + updates \nBackground \nYouth co design curriculum development - FSJ \nGeorgetown studies \nGeorgetown research IGT \nMental health advocacy, loneliness epidemic \nTWP\nDone a mix of qualitative", "fu": true, "pov": "Professional"}, {"id": 146, "name": "Callie Rojewski", "org": "Founder, Online & IRL, CSO Cyber COollective", "li": "https://www.linkedin.com/in/callierojewski/", "by": "Marx Wang", "to": "", "notes": "1. https://www.radardao.xyz/ \n2. https://www.youngfutures.org/  \n3. Ask hopelab and others to put your writing in newsletter \n \nThere’s an ongoing debate about whether Gen Z and younger generations fa", "fu": true, "pov": "Hybrid"}, {"id": 147, "name": "Amy J Wilson", "org": "Designing Emotionally Intelligent Workplaces | Culture Strategist | Author of Em", "li": "https://www.linkedin.com/in/realamyjwilson/", "by": "Dr. OG", "to": "TBD", "notes": "Terms for Design: UX, Customer Experience, Experiential Design, Event Experience, Service Design, Organizational Design\nLEAN, Agile, LEAN StartUp Practices - innovation.gov  (doesn’t exist anymore)- s", "fu": true, "pov": "Professional"}, {"id": 148, "name": "Kim McLear", "org": "The Art of Civics, Founder", "li": "https://www.linkedin.com/in/justdrkim/", "by": "Cold message linked in", "to": "Kerrin - https://www.linkedin.com/in/kerrin-massarueh-ag?utm_source=share&utm_campaign=share_via&utm", "notes": "Practicing v. talking about imagination\nLiving model/framework - way of living, existing, finding joy\n7 elements - creative presentation\nLiberation signals: Spirals, cracks, \nRhythm, vibration\nNatural", "fu": true, "pov": "Professional"}, {"id": 149, "name": "Steven Culbertson", "org": "President & CEO, Youth Save America", "li": "https://www.linkedin.com/in/culbertson/", "by": "John Brothers", "to": "", "notes": "Scott Galloway - boys and men \nWhat happens in childhood is what happens in adulthood \nMagic in kids volunteering/social change in their communities \nWhere is the agency in childhood  \n \n70. Share int", "fu": true, "pov": "Professional"}, {"id": 150, "name": "Peter Mortifee", "org": "Formerly TWP Board", "li": "https://www.linkedin.com/in/petermortifee/", "by": "TWP", "to": "", "notes": "- \nAshoka  \n- \nCharacters on the bus", "fu": true, "pov": "Professional"}, {"id": 151, "name": "Whitney Caruso", "org": "Third Plateau, Social Impact Consulting and Strategy", "li": "https://www.linkedin.com/in/whitney-caruso-96835916/", "by": "Aditi Junega", "to": "Aparna Rae, Sarah Pritchard, Lance from Third Plateau", "notes": "Opportunity Collaboration \nhttps://www.linkedin.com/in/sarahrpritchard/ \nhttps://www.linkedin.com/in/aparnarae/ \nShare intro + updates \nBackground \nGeorgetown studies \nGeorgetown research IGT \nTWP\nDon", "fu": true, "pov": "Professional"}, {"id": 152, "name": "Jax Wechsler", "org": "Trauma Informed Facilitator, Trainer, Designer & Coach\nSchool of Being  \nRegenes", "li": "https://www.linkedin.com/in/jacquelinewechsler/", "by": "Dr. OG", "to": "", "notes": "79. Share intro + updates  \na. Background  \ni. \nGeorgetown studies, Georgetown research IGT  \nii. \nTWP \niii. \nDone a mix of qualitative/participatory research, strategy and program \ndevelopment, strat", "fu": false, "pov": "Professional"}, {"id": 153, "name": "Sara Yang", "org": "Formerly GGS", "li": "https://www.linkedin.com/in/saranyang/", "by": "Matt Fortier", "to": "Adam Selzer", "notes": "97. Share intro + updates  \na. Background  \ni. \nGeorgetown studies  \nii. \nGeorgetown research IGT  \niii. \nTWP \niv. \nDone a mix of qualitative and participatory research, strategic foresight, \nsocial i", "fu": false, "pov": "Professional"}, {"id": 154, "name": "Caroline Klibanoff", "org": "Made By Us ED", "li": "https://www.linkedin.com/in/carolineklibanoff/", "by": "Aditi Junega", "to": "Janet Oh", "notes": "110. \nShare intro + updates  \na. Background  \ni. \nGeorgetown studies  \nii. \nGeorgetown research IGT — my role within this research was to \nunderstand how young people understand systems, trauma, traum", "fu": false, "pov": "Professional"}, {"id": 155, "name": "Cecili Wake", "org": "Democracy 2076, Social Change Strategist", "li": "https://www.linkedin.com/in/cecili/", "by": "Dem 2076", "to": "Michael something from MICA Social Design", "notes": "Mike Whitecah - MICA  \n \n118. \nShare intro + updates  \na. Background  \ni. \nGeorgetown studies  \nii. \nGeorgetown research IGT  \niii. \nTWP \niv. \nDone a mix of qualitative and participatory research, str", "fu": false, "pov": "Professional"}, {"id": 156, "name": "Devon Skerritt", "org": "University Innovation Alliance (UIA)", "li": "https://www.linkedin.com/in/devonskerritt/", "by": "GGS Fireside Chat", "to": "looked thru his linkedin network", "notes": "127. \nShare intro + updates  \na. Background  \ni. \nGeorgetown \nii. \nTWP \niii. \nDone a mix of qualitative and participatory research, strategic foresight, \nsocial impact centered, trauma informed  \nb. U", "fu": false, "pov": "Professional"}, {"id": 157, "name": "Jared Fenton", "org": "The Reflection Organization", "li": "https://www.linkedin.com/in/jaredfenton/", "by": "Jenk Oz", "to": "Sophie, The Conversationalist", "notes": "9. From what i can tell, your focus is really on the personal mental health crisis — my work \nfocues on the more existential on top. The compounding nature.  \na. How can bridge mental health conversat", "fu": false, "pov": "Hybrid"}, {"id": 158, "name": "John Brothers", "org": "President at T. Rowe Price Foundation; Social Entrepreneur, Philanthropic Leader", "li": "https://www.linkedin.com/in/drjohnbrothers/", "by": "Meredith Callanan", "to": "looked thru his linkedin network", "notes": "Orgs  \n- \nNationSwell, Design for America, Ashoka, Ideo, Omidyar, B Corp, Impact Hub, Gallup,  \n \nPeople:  \n \n \n- \nArthur Wood (Ashoka, Wellbeing4All, foundation perspective)  \n- \nBarry Howard (New Am", "fu": false, "pov": "Professional"}, {"id": 159, "name": "Natalie Foley", "org": "UVA, Peer Inisght (formerly), George Mason University", "li": "https://www.linkedin.com/in/natalie-schafer-foley/", "by": "Matt Fortier", "to": "Kasey Mitchell", "notes": "1. Your path across consulting, leadership, and entrepreneurship is so unique—what were \nsome inflection points or moments of transformation for you? A challenge that sticks out, \nor a point of succes", "fu": false, "pov": "Professional"}, {"id": 160, "name": "Katie Hodgetts", "org": "The Resilience Project", "li": "https://www.linkedin.com/in/katie-hodgetts-frsa-9aa207aa/", "by": "Brie Costello", "to": "Phoebe Tickell", "notes": "1. How do you make space for nuance beyond toxic cynicism and toxic positivity binary —  \n2. Key q’s  \na. !!! Funding - Resilience forward as opposed to fear based — getting started  \ni. \nPeople don’t", "fu": true, "pov": "Hybrid"}, {"id": 161, "name": "Matthew Fortier", "org": "AARP, Peer Insight, Opportunity @ Work, Beech Center, Merit America", "li": "https://www.linkedin.com/in/matthew-j-fortier/", "by": "", "to": "Natalie Foley, Sara Yang", "notes": "1. Career Transitions & Design Work \nYou’ve moved from higher education and policy-focused work into more research and \ndesign-driven spaces. What drew you toward this shift, and how has your perspect", "fu": true, "pov": "Professional"}, {"id": 162, "name": "Alex Edgar", "org": "Made By Us", "li": "https://www.linkedin.com/in/alexander-w-edgar/", "by": "Andrew Roth", "to": "", "notes": "", "fu": true, "pov": "Youth POV"}, {"id": 163, "name": "Morag, CPI", "org": "Center for Public Impact", "li": "https://www.linkedin.com/in/morag-mwenya-m-neill-johnson/", "by": "LI", "to": "looked thru their linkedin network -- Heela Rasool-Ayub\nPatty Alleman\nJennie Winhall \nAnna Birney --", "notes": "", "fu": true, "pov": "Professional"}, {"id": 164, "name": "Tay from YMN", "org": "Youth Move National ED", "li": "https://www.linkedin.com/in/arctelossaintamour/", "by": "FYP", "to": "", "notes": "", "fu": false, "pov": "Hybrid"}, {"id": 165, "name": "Brian Klass", "org": "Professor at UCL", "li": "", "by": "Cold email from Hidden Brain podcast", "to": "", "notes": "Over the course of my career, I have been guided by a central question: how can we design \nsystems and leadership practices that take into account identity, mental health and wellbeing, \nand systemic ", "fu": false, "pov": "Professional"}, {"id": 166, "name": "Laia Pla Aguilar", "org": "Reboot The Future", "li": "https://www.linkedin.com/in/laiapla/", "by": "cold email", "to": "", "notes": "- \nImagine ourselves - measured reciprocity / perception of work  \n- \nValue openness and engagement of audience \n- \nThe golden rule, storytelling,   \n \n1. CFC introduction  \n \n \na. Key areas of intere", "fu": false, "pov": "Professional"}, {"id": 167, "name": "Jenk Oz", "org": "Thred Media", "li": "https://www.linkedin.com/in/ozjenk/", "by": "Andrew Roth sorta", "to": "", "notes": "", "fu": true, "pov": "Hybrid"}, {"id": 168, "name": "Miss Pink, Te Jay McGrath", "org": "Youth Move National", "li": "https://www.linkedin.com/in/miss-pink-a745272b1/\nhttps://www.linkedin.com/in/te-jay-mcgrath/", "by": "Cold email", "to": "", "notes": "", "fu": false, "pov": "Professional"}, {"id": 169, "name": "Dr. OG (2nd meeting)", "org": "Knowledge Architect | I build learning, research, and design tools that guide eq", "li": "https://www.linkedin.com/in/otlhogilegordon/", "by": "LnkedIn", "to": "", "notes": "", "fu": true, "pov": "Hybrid"}, {"id": 170, "name": "Alison Lee", "org": "The Rithm Project", "li": "https://www.linkedin.com/in/alisonlee89/", "by": "Dave Hersh", "to": "", "notes": "", "fu": false, "pov": "Professional"}, {"id": 171, "name": "Ava Smithing", "org": "Young People's Alliance", "li": "https://www.linkedin.com/in/ava-smithing-8485931b4/", "by": "Zamaan Quereshi", "to": "", "notes": "● What’s your origin story?  \na. Was there a moment that sparked your passion for this work? \nb. What’s something about you or your journey that people often misunderstand or \noverlook? \nThe apathy is", "fu": false, "pov": "Youth POV"}, {"id": 172, "name": "Nghia Duc Do", "org": "Start up mental health, gen z consultant thing", "li": "https://www.linkedin.com/in/nghia-do-11ab00194/", "by": "FYP", "to": "", "notes": "Is developing something with marx — kinda consultant gen z thing  \n \nAdam Lerner and May, Solvable - Feb 3, 2025 \n \nMartyr  \nThe maniac - Benjamin Lebatut \nI, you, us, them", "fu": false, "pov": "Youth POV"}, {"id": 173, "name": "Adam Lerner, May Bartlett", "org": "Solvable", "li": "https://www.linkedin.com/in/adamler/\nhttps://www.linkedin.com/in/may-bartlett-b46998114/", "by": "", "to": "", "notes": "", "fu": false, "pov": "Professional"}, {"id": 174, "name": "Aditi Juneja", "org": "Democracy 2076", "li": "https://www.linkedin.com/in/aditi-juneja-19b43636/", "by": "Cold email to Dem 2076", "to": "Whitney Caruso, Caroline Klibanoff", "notes": "- \nAuthoritarianism steals imagination  \n \n \n- \nPolitical imag: Andrew yang, project 2025 \n- \nForesight, school of intl futures  \n- \nBooks  \n- \nWhy we’re polarized, ezra klein \n- \nPolarized, matt gros", "fu": false, "pov": "Professional"}, {"id": 175, "name": "Kyla Fullenwider", "org": "CMU, HHS formerly Vivek Murthy, Georgetown", "li": "https://www.linkedin.com/in/kylafullenwider/", "by": "", "to": "", "notes": "PhD - transition design, social eco systems / resilience, wanted to focus more on climate  \nHHS has environmental justice  \nStockholm Resilience Center - What is resilience?  \nPersonal & Career Reflec", "fu": false, "pov": "Professional"}, {"id": 176, "name": "Joanna Fang", "org": "FYP", "li": "https://www.linkedin.com/in/joannafang/", "by": "FYP", "to": "", "notes": "", "fu": false, "pov": "Youth POV"}, {"id": 177, "name": "Katherine Milligan", "org": "Formerly CCL, Dartmouth visiting fellow, University of Geneva", "li": "https://www.linkedin.com/in/katherine-milligan-845283116/", "by": "TWP/Georgetown", "to": "", "notes": "- \nMove toward localization that is inextricable and long overdue and yet will require what \ndoes that mean to do it well \n- \nHow do social sector thinking about engaging about lived experience listen", "fu": false, "pov": "Professional"}, {"id": 178, "name": "Mattito Watson", "org": "Formerly USAID Children/Tech task force", "li": "https://www.linkedin.com/in/mattito-watson-6b56017/", "by": "LinkedIn cold contact after On Being Young in America event", "to": "", "notes": "", "fu": false, "pov": "Professional"}, {"id": 179, "name": "Isaac Lara", "org": "Youth Mental Health Advocate - Harvard Medical School logo\nResearch Assistant, E", "li": "https://www.linkedin.com/in/eilara/", "by": "cold contact", "to": "Jose YMH advocate?", "notes": "", "fu": false, "pov": "Hybrid"}, {"id": 180, "name": "Daisy Rosales (2nd meeting)", "org": "Brio", "li": "https://www.linkedin.com/in/daisyshihrosales/", "by": "cold contact (from TWP spreadsheet)", "to": "", "notes": "", "fu": false, "pov": "Professional"}, {"id": 181, "name": "Adam French (2nd meeting)", "org": "Interform", "li": "https://www.linkedin.com/in/adam-french/", "by": "Lian Zeitz", "to": "", "notes": "", "fu": false, "pov": "Youth POV"}, {"id": 182, "name": "Marx Wang", "org": "FYP", "li": "https://www.linkedin.com/in/marxw/", "by": "Andrew Frawley", "to": "Callie, Rachel", "notes": "FYP - host events, youth led \n- \nGrassroots → community effort  \n- \nCore phil: we believe that you can do whatever you want, individual flourishing converted \nin social change, decentralized & connect", "fu": false, "pov": "Youth POV"}, {"id": 183, "name": "Zamaan Qureshi", "org": "Design It For Us", "li": "https://www.linkedin.com/in/zamaan-qureshi/", "by": "Cold message linked in", "to": "Ava Smithing", "notes": "● What’s your origin story?  \na. Was there a moment that sparked your passion for this work? \ni. \nFacebook whistleblower  \nb. What’s something about you or your journey that people often misunderstand", "fu": false, "pov": "Youth POV"}, {"id": 184, "name": "Shadille Estapan", "org": "Born This Way Foundation", "li": "https://www.linkedin.com/in/shadille/", "by": "Madelaine TWP", "to": "Sophie Conversationalist?", "notes": "", "fu": false, "pov": "Hybrid"}, {"id": 185, "name": "Harrison Haynes (2nd meeting)", "org": "Digital Intentionalism, VA Mental Health Task Force", "li": "https://www.linkedin.com/in/harrisonhaynes/", "by": "DIFU", "to": "", "notes": "● Asked me to be involved on the other side of the data of his research  \n● Ntes from convo  \n○ Shallow hum of anxiety \n○ Hyperdigital world as an accelerant  \n○ Innocence→ addiction  \n○ Entrenched ou", "fu": false, "pov": "Youth POV"}, {"id": 186, "name": "Kathy Powers", "org": "UNM", "li": "https://www.linkedin.com/in/kathy-powers-7a40109/", "by": "Gtown", "to": "", "notes": "● Wilson Center \n○ 2015 - fellow  \n■ Europeans - balkans, no academic and practitioners (1 month to do it and \npresent to state department)  \n● Yugoslavian — ICJ everyone brought genocide claims again", "fu": false, "pov": "Professional"}, {"id": 187, "name": "Harrison Haynes", "org": "Digital Intentionalism, VA Mental Health Task Force", "li": "https://www.linkedin.com/in/harrisonhaynes/", "by": "DIFU", "to": "", "notes": "- \nSmall town, loves community, connecting — harrisonburg, richmond \n- \nConsultant at Childfund   \n- \nTech \n- \nUsed light phone for 1.5 yrs \n- \nWriting a book, origins of this research started from wa", "fu": false, "pov": "Youth POV"}, {"id": 188, "name": "Gary Cohen", "org": "Healthcare Without Harm", "li": "https://www.linkedin.com/in/gary-cohen-31467b28/", "by": "Georgetown/TWP", "to": "", "notes": "1. What is the challenge or situation you had to go through to get to this spot in your \ncareer?  \na. Believe in my own voice \ni. \nHad a charismatic leader \nb. Agency = taken, not given  \ni. \nCreate t", "fu": false, "pov": "Professional"}, {"id": 189, "name": "Pierce Edward Cornelius Otlhogile-Gordon, Ph.D.", "org": "Knowledge Architect | I build learning, research, and design tools that guide eq", "li": "https://www.linkedin.com/in/otlhogilegordon/", "by": "he reached out to me on LI", "to": "lots", "notes": "", "fu": false, "pov": "Professional"}, {"id": 190, "name": "Daisy Rosales", "org": "Brio", "li": "https://www.linkedin.com/in/daisyshihrosales/", "by": "cold contact (from TWP spreadsheet)", "to": "", "notes": "", "fu": false, "pov": "Hybrid"}, {"id": 191, "name": "Adam French", "org": "Interform", "li": "https://www.linkedin.com/in/adam-french/", "by": "Lian Zeitz", "to": "", "notes": "1. Talk to me about the origins of interform  \na. Emo design  \nb. Impact alliance  \nc. Cooperatives web 3  \nd. Ecosystemic awareness solutions for equity  \ne. E - city intergenerational trauma and you", "fu": false, "pov": "Youth POV"}, {"id": 192, "name": "Gillian Huebner", "org": "Executive Director, Collaborative on Global Children's Issues at Georgetown Univ", "li": "https://www.linkedin.com/in/gillianhuebner/", "by": "Ijeoma Njaka", "to": "Michael McCabe", "notes": "1. What is it like after working in global capacity with UNs and foundation to be at \nGeorgetown or grounded in a higher education setting?  \n2. The way our narratives form is v cultural  \n \nChild Rig", "fu": false, "pov": "Professional"}, {"id": 193, "name": "Paul T Shattuck", "org": "Strategic Advisor for Progressive Mission-Driven Leaders and Organizations | Aut", "li": "https://www.linkedin.com/in/paul-shattuck-phd/", "by": "cold contact from Substack but connected to Kate Woodsome", "to": "", "notes": "", "fu": false, "pov": "Professional"}, {"id": 194, "name": "Kathryn Goetzke", "org": "Shine Hope", "li": "https://www.linkedin.com/in/kathryngoetzke/", "by": "cold email after reading book and then also Lian Zeitz", "to": "", "notes": "Introduce myself  \nIGT research  \nYouth voices crisis of hope  \nHope as a bridge between harm and healing  \nHope mapping  \n \n1. What do you see as the greatest challenge for young people in sustaining", "fu": false, "pov": "Professional"}, {"id": 195, "name": "David Hersh", "org": "In Tandem", "li": "https://www.linkedin.com/in/dave-hersh-intandem/", "by": "cold reach out linked in", "to": "Alison Lee", "notes": "Steven Pinker - Enlightenment Now \nJim Collins - Good to Great \n- The Illusion of Innovation \nDavid Epstien - Range  \n \n1. What am I looking for →  \na. What sort of projects do you take on ? what is t", "fu": false, "pov": "Professional"}, {"id": 196, "name": "Julia Ramirez", "org": "Dcdx", "li": "https://www.linkedin.com/in/juliaramirez14/", "by": "Andrew Roth", "to": "", "notes": "", "fu": false, "pov": "Hybrid"}, {"id": 197, "name": "Andrew Roth", "org": "Dcdx", "li": "https://www.linkedin.com/in/andrew-roth43/", "by": "cold email to dcdx", "to": "Jenk Oz", "notes": "Andrew Roth DcDx - Interview Prep\n \n● Knock the cynicism out of activism \n● Used community network strategy to build collective voice hub \n● Hinge - one more hour campaign \n● Andrew roth will be SXSW ", "fu": false, "pov": "Hybrid"}, {"id": 198, "name": "Lian Zeitz", "org": "Collective Change Lab", "li": "https://www.linkedin.com/in/lianzeitz/", "by": "Chris Underhill", "to": "Adam French", "notes": "Lian CCL - Interview Prep\nObservation \n● Youth space & polycrisis are disconnected intellectual spaces \n○ The way things are: meeting young people where there at \n○ Hopeful minds curriculum - Kathryn ", "fu": false, "pov": "Youth POV"}, {"id": 199, "name": "Julie Tinker", "org": "Hopelab", "li": "https://www.linkedin.com/in/julie-tinker-5521357/", "by": "email from contact form at TWP EB", "to": "", "notes": "● Will connect me to Amy Green, Head of Research at Hopelab \n● Also recommended Watson fellowships  \nChris Underhill - September 26 , 2024 \n \nChris Underhill - Interview Prep", "fu": false, "pov": "Professional"}, {"id": 200, "name": "Chris Underhill", "org": "CitiesRise", "li": "https://www.linkedin.com/in/chrisunderhill/", "by": "Missy Rentz", "to": "Lian Zeitz", "notes": "", "fu": false, "pov": "Professional"}, {"id": 201, "name": "Andrew Frawley", "org": "Inseparable, OneMind, Founder of the Good Life Movement, The Future US", "li": "https://www.linkedin.com/in/frawleya/", "by": "Kate Woodsome", "to": "Marx Wang", "notes": "Andrew Frawley - Interview Prep\n \n- \nResources  \n- \nTom Insaul’s healing \n- \nJED, the full frame initiative, inseparable  \n- \nFind your squad, don’t do this alone", "fu": true, "pov": "Hybrid"}, {"id": 202, "name": "Mitch Kates", "org": "ED at PA Dems", "li": "https://www.linkedin.com/in/mitch-kates-b227403/", "by": "Shawn Westcott", "to": "", "notes": "Harris-Campaign Interview - Mitch\n \n- \nSaid he will connect me to Pittsburgh foundation (post-election most likely)", "fu": false, "pov": "Professional"}];
+const SEED_MEETINGS = {"c_0": [{"date": "From original spreadsheet", "notes": "Loneliness as world decay (closer to starvation and malnourishment) \n\nVery few are living lonely and isolated by choice. \n\nJennifer Brandell - works for Serena (surgeon generals) \n\nInterstitial - jen"}], "c_1": [{"date": "From original spreadsheet", "notes": "https://www.together-project.org/"}], "c_2": [{"date": "From original spreadsheet", "notes": "german based, from US -- did masters in futures // staritng thing on her own // loves futures of work + education work //"}], "c_3": [{"date": "From original spreadsheet", "notes": "Introductions and check-in\nWays to collaborate around the Impact Report \nOther ways to support each other’s work\nNext steps\n--- \ncontent of report - case studies of youth led initatives \nresources fun"}], "c_4": [{"date": "From original spreadsheet", "notes": "- have things for them to do\n- topics based on capstone\n- miro / mural\n- workbook \n- resources\n- office hours\n- actionable \n- translating theory to practice — need it to be presented as practice — eth"}], "c_5": [{"date": "From original spreadsheet", "notes": "recruitment: orgs on the ground - rural west\n\n- AI & the future of education + work\n- aging populaton / cognitive crises -- intergenerational rsponsibility\n- health care\n- high school, time bound like"}], "c_6": [{"date": "From original spreadsheet", "notes": "narrative infrastructure\n\nrising generation website to be launched soon\nworkign on narrative infrastructure for it\n- no separation between wendy and TFA // for RG she's just been the think tank for it"}], "c_7": [{"date": "From original spreadsheet", "notes": "- there are no futures in foxholes\n- procurement is a secret design lever\n- hospicing modernity \n- clearing the field method - for AI dialogue\n- dicsensus \n\n- Kaitlyn Turner - media lab - intersection"}], "c_8": [{"date": "From original spreadsheet", "notes": "optimization v. calibration piece she's working on \n-- lost basic elements of two powers, tripolar now --> through a series of micro calibrations \n-- what happens if our brains were optimized for opti"}], "c_9": [{"date": "From original spreadsheet", "notes": "https://reachforchange.org/ \nhttp://jacksonclark.net/pages/work-with-us"}], "c_10": [{"date": "From original spreadsheet", "notes": "Notes from article\n\nThis sense of invulnerability has deep psychological ramifications. If everything is free and nothing matters, then the world and other people exist only to be acted upon, if they"}], "c_11": [{"date": "From original spreadsheet", "notes": "- clash b/w tension of AI - professors + students - the moral questions are here"}], "c_12": [{"date": "From original spreadsheet", "notes": "- started in visual arts, then law, MA business\n- major consulting firms - pwc\n---> co-design practice w graphic fascilitation\n- foundational methodology: systems change + co-design + facilitation\n- n"}], "c_13": [{"date": "From original spreadsheet", "notes": "1. Ashoka, changemakers, gen z changemakers // imagiantion\n2. relational leadership \n3. equitable leadership design + cog sci \n4. traum informed research on changemakers\n5. how do leaders lead in incr"}], "c_14": [{"date": "From original spreadsheet", "notes": "- #1 continue to know is a great conversation -- or if there's actual a real project \n- how are you selling -- make sure you the services your providing are what people really need -- use the convos n"}], "c_15": [{"date": "From original spreadsheet", "notes": "- democracy 2076\n- aarp \n- eyldi project management; knowledge product + mixed methods report dissemination process \n- new america series \n- experiential futures sandbox \n- curiosity mobile -- storyte"}], "c_16": [{"date": "From original spreadsheet", "notes": "- cameron wants and needs some support on this new initative is getting off the ground at NCOC which is new research project building out a new impacts on AI and civic health (project manager / produc"}], "c_17": [{"date": "From original spreadsheet", "notes": "- axis lab in Wash St. Louis - PhD clinical psych in the fall  (Boston)\n- digital chat bot in 400 adolscents \n- rule based AI (not generative); script proved to be effective\n- first part 15 adolscents"}], "c_18": [{"date": "From original spreadsheet", "notes": "- activism x. design x. rhetoric\n- min 6-7 up to 12 - 200 guests over 4 hr period\n- funding for materials -- $100\n- no screens \n- for part of the time -- at least 2x hrs"}], "c_19": [{"date": "From original spreadsheet", "notes": "- Generation Citizen - Future 250 - write to liz - write blurb futures thinking about 250 + kate barranco \n\n- rachel janfanza - gen z peer - could make intros \n- walton family foundation - survey abou"}], "c_20": [{"date": "From original spreadsheet", "notes": "- also in international development space\n- also USAID\n- bridging space \n- essential partners -- institutions \n- deep sustianed culture systems change \n\n- convene higher ed practioners -- annual conve"}], "c_21": [{"date": "From original spreadsheet", "notes": "- baord of buckminster fuller insitute \n- lumosphere: globally over next 5 years // bringing it to UN or Cop 30 // location absed experience + community\n- pillars: experience itself; community create"}], "c_22": [{"date": "From original spreadsheet", "notes": "https://www.future-of-us.com/festival-tabs/overview \n\n- still TBD on emergence, colleague is returnign from Mat leave \n- keep me in midn / chatting with Ali Lee from rithm project, she'll continue to"}], "c_23": [{"date": "From original spreadsheet", "notes": "- content chapters (pillars: weeks 1-3: designing for connection, foundation setting, designing for feelings/energy, designing relationships; weeks 3-6: containers, architecture and engineering, desig"}], "c_24": [{"date": "From original spreadsheet", "notes": "- used to work Cameron Hickey - tech to understand data\n- head of NCOC - enabling active citizenship (conf., infrastructure, org support)\n- Conference: NCOC -- maybe in kentucky (leave DC) \n-"}], "c_25": [{"date": "From original spreadsheet", "notes": "- Rick Weissbourd - can morality shift - harvard kennedy school education  (morality doesn't shift much from youth --> olders) -- survey report coming out in june ==> used to be meals on wheels/grocer"}], "c_26": [{"date": "From original spreadsheet", "notes": "- youth negotiators academy\n- exclude future gens + young\n- long term focuses on science\n- 100+ countries\n- multi yr training program\n- trauma therapist involved since 2022\n- send experiential futures"}], "c_27": [{"date": "From original spreadsheet", "notes": "- univ of alaska center of excellence DHS project - future of artic x climate change // future of arctic trafficing \n- immersive futures workshop (adam design futures - new director in january)\n    -"}], "c_29": [{"date": "From original spreadsheet", "notes": "- progressive funders doing work on the ground\n- training for grantees\n- Liberatory Business Coaching: Toi Marie Smith, Kelly Diels, Danielle Cohen, Dr. Rocio Rosales Meza, Jessica Lackey, Michelle Wa"}], "c_30": [{"date": "From original spreadsheet", "notes": "- did campaigning before BTW \n- also applied to ACLU and political consultancy\n- has interest in futurism\n- going to connect me to hercampus to discuss my experience post USAID"}], "c_31": [{"date": "From original spreadsheet", "notes": "- Amy Binder \n- ability to create a narrative // orgs that can pay to play\n- Americorp data -- implementation \n- proof of concept -- the university strategy, getting employers to engage with later rec"}], "c_32": [{"date": "From original spreadsheet", "notes": "- Ashley Williams \n- Rachel Janfanza --- engaged to her husbands coworker\n- civic engagement and democracy work -- without elemental components of connection (e.g. networks, knowing neighbors, diversi"}], "c_33": [{"date": "From original spreadsheet", "notes": "- bridge planning year - 3 year strategic plans\n- 2025 was first full yr for new CEO\n- intergenerational interst but not yet landed \n- angela: the audience team -- current focus  the next gen of mid-l"}], "c_34": [{"date": "From original spreadsheet", "notes": "- education non profit sector (teacher, 7th grade math in public schools)\n- emphasis on design, new products, departments, new orgs\n- rising generation on sept 2, 2025 (launch date) very nacent  -- 3"}], "c_35": [{"date": "From original spreadsheet", "notes": "Center for Civic & Ethics\n- intergenerational dialogue!!!\n- across lines of different\n- 92st Y - dialogue\n- futures protocol - 5 years forward, talk about it in the present"}], "c_36": [{"date": "From original spreadsheet", "notes": "- higher ed design focus - entrepreneurs \n- create programs \n- taught futures program for profs (300) and students (100)\n- the futuure of education radar\n- loves range -- thinks of self as generalist"}], "c_37": [{"date": "From original spreadsheet", "notes": "- new civic\n- for common good embedded in school strategy \n- https://www.futures-happening.com/ -- tim will connect us\n- summer gathering at mcd \n- rothchild foundation = funder\n- independent school f"}], "c_38": [{"date": "From original spreadsheet", "notes": "- fears of the collective - hopeful futures \n- anthropoligists/historians -- on romanticism \n- in his senior spring semester undergrad at standford -- going to NYC for last quarter"}], "c_39": [{"date": "From original spreadsheet", "notes": "- series w new america \n- \"i see this as a beginning of a new line of work\""}], "c_40": [{"date": "From original spreadsheet", "notes": "- youth advisory board research -- collaboratory \n- orgs: young activist summit (Geneva) - https://www.youngactivistssummit.org/ \n- kindness and commnity fund at BtWF - https://www.channelkindness.org"}], "c_41": [{"date": "From original spreadsheet", "notes": "- structural and systemic forces that are promoting or preventing a sense of agency \n- social ecological systems -- reweaving ourselves, each other, and the planet -- social ecological systems resilie"}], "c_43": [{"date": "From original spreadsheet", "notes": "- doing a collective action group with gen z from different issue areas and povs --- much like think tank idea\n- doing another gen z report update \n- maybe was doing some work with cogenerate and"}], "c_44": [{"date": "From original spreadsheet", "notes": "1. youth coalition - second cohort\n2. expanding cohort model / new tracks \n3. youth squad - training SM safety to parents + care takers \n4. education - library resoures"}], "c_45": [{"date": "From original spreadsheet", "notes": "- did OCAD strat foresight\n- invitations to better worlds -- disruptions at other conferences\n- approaching it as practice\n- muscle she's stretching: taking up space\n\nhttps://www.radardao.xyz/ \nhttps:"}], "c_46": [{"date": "From original spreadsheet", "notes": "- ruth wilson  https://www.versobooks.com/blogs/news/5387-ruth-wilson-gilmore-on-the-infrastructure-of-feeling?srsltid=AfmBOopBNUFSqQ7LmWjmD-n1p7FJ2VxwevCgfgaO5WexJuLas3vpq4TQ \n\n- containers -- infras"}], "c_49": [{"date": "From original spreadsheet", "notes": "digital harbor foundation -- baltimore \ncivic futures\nfiascally sponsored \nlocal gov't in CA\ndesign for dignity\nhttps://www.designfordignity.com/ \nhttps://www.harvarduxd.com/"}], "c_50": [{"date": "From original spreadsheet", "notes": "- takeover, VR native american \n- https://www.encodedatthemet.com/ \n- landscape/environmental scan of think tank / think tank funding \n- Kayla Pilgrim - https://www.civic-success.org/ \n- impact data f"}], "c_51": [{"date": "From original spreadsheet", "notes": "- grappling with AI, what do you make with those comparisons? \n\n - business models similar to SM\n - design - scaffolding similar to SM\n - SB53, RAISE Act -- AI companies publish safety/transparency ca"}], "c_52": [{"date": "From original spreadsheet", "notes": "- from CA\n- architecture\n- engineering/physical environment\n- how do shape spaces v/ shape us v. shape culture\n\n- consulting\n- events\n- thought leadership\n\n- arap foresight team - chris - started\n\n- y"}], "c_53": [{"date": "From original spreadsheet", "notes": "- did grad practicum in nairobi\n- what q's are you exploring\n- haven't been as good about narrative change \n- work grew --> 100,000 direct, 100,000 indirect children\n- south asian indigeous knowledge"}], "c_54": [{"date": "From original spreadsheet", "notes": "- interested in similar practice of the how of hope, positive futuring \n- anticipation conference \n- zombie apocolype medicine thing"}], "c_55": [{"date": "From original spreadsheet", "notes": "- she is starting an LLP or LLC for consulting with candidates and breand messaging toward younger people \n- really excited by the curriculum work and wants to support any expansion of imagination wor"}], "c_56": [{"date": "From original spreadsheet", "notes": "- new door; internships where they get to explore\n- project coordinator, facilitation, design\n\n- pilot w CA community colleges \n- 2 contracts w the district in East Bay in CA, listening w students (al"}], "c_57": [{"date": "From original spreadsheet", "notes": "the center for civics & ethics, GGS"}], "c_59": [{"date": "From original spreadsheet", "notes": "- what is the quality of life of person/systems working against humanity + nature\n- public access v. coaching/executives\n\n- it doesn't matter what you have v. experience of what you haven't\n\n- what ha"}], "c_60": [{"date": "From original spreadsheet", "notes": "- cringe-yness to foresight\n- embodiment + technology\n- publicly accessible\n\n- mimic childhood experiences - spinning toys, tactility, russian dolls, card short/shuffle, card house, facsimilies of pla"}], "c_61": [{"date": "From original spreadsheet", "notes": "SECOND MEETING NOTES\n\n- Bicentennial is Jan 21\n- Daughter is in Costa Rica nonprofit\n- how do we maintain mission and sustainability\n- we're not preparing painters to be painters/creative thinkers and"}], "c_62": [{"date": "From original spreadsheet", "notes": "- youth 250 helped her stay not cynical\n-"}], "c_63": [{"date": "From original spreadsheet", "notes": "pro democracy, 3 -->50 campus across 6 states, AI, broader american dream \n\nAARP for young people \n\nwhat's surpised you most? -- AI age verification"}], "c_64": [{"date": "From original spreadsheet", "notes": "- studied poli sci & feminism  (intersectionality, media & narrative)\n- systems of power & worlds we experienced \n- honors theses (news asian american women post covid); social media as a form of resi"}], "c_65": [{"date": "From original spreadsheet", "notes": "- defining human flourishing\n- thinking like a futurist\n- imagining future of human flourishing\n- regulatory recommendation\n\n- longview\n- survival and flourishing fund \n\n- debias-ing futures and views"}], "c_66": [{"date": "From original spreadsheet", "notes": "- started off in engineering, wanted to be an inventor\n- Sara Cantor was thesis mentor\n- innovation lab, HCD\n- what does tech serve for people?\n- Morgan Bath\n- poverty alleviation // systems thinkng a"}], "c_67": [{"date": "From original spreadsheet", "notes": "- concern -- uncle to two neices about how they perceive the future and discuss mental health // saw pre trump v. only trump\n- how do u rebuild // applied to doctorates \n- systematic approach to curri"}], "c_68": [{"date": "From original spreadsheet", "notes": "In your work, where have you seen futures thinking actually shift behavior or culture—not just inspire people, but change how they operate? \n- where he doesn't see impact: ostensibly progressive non p"}], "c_69": [{"date": "From original spreadsheet", "notes": "- hosting an event in a farm // people planet \n- podcast ! \n- reconnect in January/spring \n- she was jazzed about the hope/imagination/curriculum stuff"}], "c_70": [{"date": "From original spreadsheet", "notes": "- UK/US strategist collective\n- FMCG - food based, cosmetic \n- https://www.radardao.xyz/\n-"}], "c_71": [{"date": "From original spreadsheet", "notes": "Draft Indicators, Practices by Role, and Journey Map"}], "c_72": [{"date": "From original spreadsheet", "notes": "https://www.linkedin.com/in/karen-murphy-664520241/\n\nbusiness model -- specific; method more generalist; product market fit\n\nteach for america/teach for all -- project design to young people not peopl"}], "c_73": [{"date": "From original spreadsheet", "notes": "pushed back on the non profits being forced to catastrophize"}], "c_74": [{"date": "From original spreadsheet", "notes": "Producer\n\n- large team, large partners -- holding complex system, operaitonal system \n- setting deadlines --- checking in on team members, status updates/support \n- assures message gets to video edito"}], "c_75": [{"date": "From original spreadsheet", "notes": "what if -- IDEO // essenture \n\nrevamped our strategy: \n1) changemaker network -- human connecton x tech, tech for the better == summits and sustain relationship/community\n\n2) content studio: thought l"}], "c_76": [{"date": "From original spreadsheet", "notes": "- the pluriverse - world of many worlds\n- futures program -- don't always work, the tyranny of hope -- gateway \n- HCD and futures - 101 training in mindsets; 102 process & methodology\n\nexercises - spe"}], "c_77": [{"date": "From original spreadsheet", "notes": "case study \n- believe in what's possible \n\n- modern phltanthropy x imagination \n\n- practical radicals - community organizing \n    - how are organize us toward a future if wcan't magine it \n\n10 wk fell"}], "c_78": [{"date": "From original spreadsheet", "notes": "- writing a submissionhttps://docs.google.com/forms/d/e/1FAIpQLSed5GuqHMvz-WSu9elWk01NEne0M6IsjBkYQHrxzYMjMOxtjA/viewform- story w changemakers"}], "c_79": [{"date": "From original spreadsheet", "notes": "- Dubai future forum:\n- propagandized grandiose -- power\n- award series\n- the stuff on website/their agenda is propagandized\n- once someone is there, finding all the ways to \n- national focus potentia"}], "c_80": [{"date": "From original spreadsheet", "notes": "- the opportunity + enabling conditions (permission, scaffolding), playfulness, safety/comfort\n\n- materials to imagine differently (game); the thing from the future; combinatorial prompting system\n\n-"}], "c_81": [{"date": "From original spreadsheet", "notes": "- new CEO, futures emerging \n- Josh knows Scott Shigeoka"}], "c_83": [{"date": "From original spreadsheet", "notes": "Gaps\n- distribution partnerships (TED talks, curation; BUILDERS; Greater Good Science Center; smaller non profits; future caucus) \n- work w SM manager creative Alex (A is for anxiety) \n\n-- strategic a"}], "c_84": [{"date": "From original spreadsheet", "notes": "frustrated dem 2076, displacement olympics (black women loyal but are getting displaced and will leave US and then progressives won't hold up) \n\nin fairfax/nyc/georgia"}], "c_86": [{"date": "From original spreadsheet", "notes": "website feedback - \n1. emphaszing menu bar - loved glasses and tag line\n2. toggle bar on portfolio\n3. signature approach, short offerings\n\ngrad school \n-"}], "c_87": [{"date": "From original spreadsheet", "notes": "- rome/Atlanta GA == intergenerational collab, senior living community (near college) -- \n-- connected to future caucus, curiosity mobile (treatment for tv show dear america -- producers queer eye, pb"}], "c_88": [{"date": "From original spreadsheet", "notes": "- spaciousness \n- nihilism as a charcter on my bus\n- consciousness internall allows me to do my work\n- how i show up is personal and professional; there are boundaries\n- absence of healthy boundaries"}], "c_89": [{"date": "From original spreadsheet", "notes": "- inner development goals \n- collective change lab \n- asked about gtown paper"}], "c_90": [{"date": "From original spreadsheet", "notes": "https://www.johnseelybrown.com/"}], "c_91": [{"date": "From original spreadsheet", "notes": "- studied architect\n- exhibit design\n- design as process, not outcome\n- futures brings us out of current reality - possible v not possible\n- imagination - readiness is the barrier -- own vulnerability"}], "c_92": [{"date": "From original spreadsheet", "notes": "Client Work \n- impact report \n\nOnline--> IRL Parnterships \n- chunkier topics explainers: \n- core pillars from workshops --> substack\n    - report from these  \n\n- future jobs / future business models"}], "c_93": [{"date": "From original spreadsheet", "notes": "YF500 - nonprofit scaling of young futures, eco system - two funds 10 orgs $100,000 --- YF academy, in person retreat (orgs serve at least 50% US based youths) -- 18yrs old minimum - 70+ yr olds (inte"}], "c_94": [{"date": "From original spreadsheet", "notes": "- reverend\n- IFDF, Oxford/Cambridge Futures online, Univ Houston certificate \n- where is the platform/conferences/\nconversations happening?  -- think piece!!! \n- societal trauma\n\n- how can we make sen"}], "c_96": [{"date": "From original spreadsheet", "notes": "- specification v. generalization\n- grad degree - UChicago\n- If you imagine studios like ours shaping the next decade of design ethics, what practices or capabilities do you think will define our gene"}], "c_97": [{"date": "From original spreadsheet", "notes": "conditioned status \nname explicitly radical imagination, leave how/to do, give example first\n\nhttps://www.r3imagine.io/vision"}], "c_100": [{"date": "From original spreadsheet", "notes": "https://netzerocities.app/_content/files/knowledge/4800/dark_matter_labs_governing_together_september_2025_v4.pdf\n\nhttps://darkmatterlabs.org/contact\n\nhttps://superflux.in/index.php/questions/#\n\nhttps"}], "c_101": [{"date": "From original spreadsheet", "notes": "https://obvi.com/contact\n\nhttps://www.anticipate.dk/\n\nhttps://www.sitesantafe.org/en/events/cannupa-hanska-luger-surviva/"}], "c_102": [{"date": "From original spreadsheet", "notes": "Alex McDowall - https://en.wikipedia.org/wiki/Alex_McDowell\n\nStuart Candy \n\nScenario suffers collapse / destroy world first, acknowledge anxieties \n\nWhat world emerges in 250 years after in real-world"}], "c_103": [{"date": "From original spreadsheet", "notes": "https://www.google.com/books/edition/Measuring_Social_Change/N9iiDwAAQBAJ?hl=en&gbpv=1&printsec=frontcover\n\nhttps://www.youngfutures.org/\n\nhttps://contributionproject.org/"}], "c_104": [{"date": "From original spreadsheet", "notes": "believe in tomorrow MI -- loved and will reconnect in Nov post election"}], "c_105": [{"date": "From original spreadsheet", "notes": "it's unsafe to place hope\n\nhttps://djerassi.org/\n\ninner architecture - 2 wk process story of your life (essence) -- Sarah, strategist\n\nhttps://www.saradottererstudio.com/\n\nconcept/scope/proposal  (5 h"}], "c_106": [{"date": "From original spreadsheet", "notes": "Ben Nickelson - CU Boulder\nDiane Dacosta - IDEO w young changemakers \n\n3 things pitch of what's activating - 1 crisp - questions? how do we make our imagination - people w prilege? equity? \n\n1. clear"}], "c_110": [{"date": "From original spreadsheet", "notes": "@ racial just advocates -- why don't you use long term? why do you use? \n\nhttps://www.justvisions.co/_files/ugd/affac3_607474a46c4c492eada4bb0a6745592e.pdf \n\nmanifest the future v. guess / predict the"}], "c_111": [{"date": "From original spreadsheet", "notes": "https://www.linkedin.com/in/alice-bonner-21111383/\n\nhttps://www.bostonbridge.org/membership-sign-up?ss_source=sscampaigns&ss_campaign_id=68a2fc50c5e8827ae8ecf815&ss_email_id=68a5bfde389a33482646ce93&s"}], "c_113": [{"date": "From original spreadsheet", "notes": "karen alexander\npsych today\nresearch assistant \naspen institute\n2 gen\nyouth leaders in art"}], "c_114": [{"date": "From original spreadsheet", "notes": "Every system is designed for the outcome -- there by design - the narratives that decide where we are now and how to live our lives -- deep narrative\n- all of life is storied; the powers that dominate"}], "c_115": [{"date": "From original spreadsheet", "notes": "multidisciplinary groups\npushing beyond own context\nWhat if implementation was the creative part of public service\nThe environment in which u asked -- consistency, transparency"}], "c_116": [{"date": "From original spreadsheet", "notes": "organizing v. mobilizing\n\nwhat hurts\n\nwhen organizing became an industry\n\n22nd century intiative \n\nhorizons project\n\ndemocracy notes"}], "c_117": [{"date": "From original spreadsheet", "notes": "reached 1500, 48 countries; youth voices fill rooms but fall on deaf ears\n\ncivics unplugged, new voters, climate cardinals\n\n2-3 yrs - amazon/macys/brand x civics challenge \nbuilding portfolio toward t"}], "c_119": [{"date": "From original spreadsheet", "notes": "Scaled rate\nNon profit youth led groups\nYouth advisory boards \n\nPackage - \nEach an hr, $500 — based on hourly rate \n1-2 pager\n\nAdvisors give credibility\n\n\nI have an offering -1-2 sessions - cost - the"}], "c_120": [{"date": "From original spreadsheet", "notes": "liberating structures\nemergent strategy\n\nhttps://www.evaluationinnovation.org/wp-content/uploads/2015/03/Adocacy-Strategy-Framework.pdf\n\nhttps://www.frameworksinstitute.org/"}], "c_121": [{"date": "From original spreadsheet", "notes": "\" Why are we chatting  \na. I want a career in the exact space you operate. I wanna know how to get there.  \n72. Is there something you wish you had explored earlier in your career—or something \nyou’re"}], "c_122": [{"date": "From original spreadsheet", "notes": "- did tv before MSW --> then did MSW and MPH at Wash U, studied violence as a social and public health issue --> worked for CARE\n- academia at an inflection point right now why we're important \n- Rese"}], "c_123": [{"date": "From original spreadsheet", "notes": "lineage of the history of entrepreneurship ; technical assistance and capacity builder; summer programs are in person and course models in person; youth council work and WFD hybrid; send a proposal"}], "c_124": [{"date": "From original spreadsheet", "notes": "- social design literacy\n- practice - JHU, MDA\n- Center for Creative Impact 2.0 of social -- what is innovation look like in a school of art and design? Taking a marketable approach for funding purpos"}], "c_126": [{"date": "From original spreadsheet", "notes": "https://decolonizingwealth.com/team/  - \nMental Health America - \nAndrew Frawley - \n\n\nTold me about CitiesRise paths -- often project based work where they pull in folks from the network!"}], "c_127": [{"date": "From original spreadsheet", "notes": "Lauren Cooper\nRhoda - Belonging Center\nContent Series - paid \nSubstack possibility? \nDr. Anastasia Karlina Gabriel\n\n\nOpening (to build rapport but transition quickly into substance):\n“Thanks again for"}], "c_128": [{"date": "From original spreadsheet", "notes": "Adam Grant\nFind what is uncomfortable, and do it \nAlso had experience of a year where he asked parents for support and then built his business"}], "c_129": [{"date": "From original spreadsheet", "notes": "Teeth Brushing problems — what people are thinking about when brushing teeth\n“Progress”  \nChange management\nStopping stigma - may need some support part time \nLeadership + design  - https://www.leader"}], "c_130": [{"date": "From original spreadsheet", "notes": "Service design and gov’t \nWorkforce development boards\nLived experience \nPersonas  \n\nScenario - AI, incorporates people’s stories incorporates qualitative data and being a liaison to the state. It is"}], "c_131": [{"date": "From original spreadsheet", "notes": "● Stigma, ai companion \n● Shifting recruitment - not finding folks who used companion/social bots \n● Using reddit! \n● Review lit review \n○ To-do: Stigma on use of tech/AI for social purposes \n● \n \nAI"}], "c_132": [{"date": "From original spreadsheet", "notes": "Liberatory systems scientist \nMSW - systems science/dynamics\nCommunity based systems dynamics\nGroup model building\nDon't people please agree to things that you cannot do\n\nBelief is beaten out of you;"}], "c_133": [{"date": "From original spreadsheet", "notes": "Skills  \n- \nR, quantitative   \n- \nSEO, comms, web design  \n- \nData visualization  \n \nResearch Analyst \n-"}], "c_134": [{"date": "From original spreadsheet", "notes": "Service Design in Government  \n \n1. Share intro + updates  \na. Background  \ni. \nDone a mix of qualitative/participatory research, strategy and program \ndevelopment,storytelling, strategic foresight, s"}], "c_135": [{"date": "From original spreadsheet", "notes": "Highlight specifics - International experience\nAwards and recognitions\nSkills / softwares - management (ADO adjor devops, jira, smartsheet)"}], "c_136": [{"date": "From original spreadsheet", "notes": "Kentucky, partner split \n\nPart time work helping her to develop resilience framework — time line in a couple of weeks starting \nCMU RA rate - $18-20 for maybe 6 hrs a week — maybe til the money runs o"}], "c_137": [{"date": "From original spreadsheet", "notes": "https://wendyvdesigns.com/ \n \n1. What i’d do differently \na. Teaching not the path  \n2. Pinpoint the org you want to work for and reach out to volunteer coordination \n3. Portfolio website  \n4. Devon p"}], "c_138": [{"date": "From original spreadsheet", "notes": "Youth 250 \nLots of mixed feelings around hope \nShared the framework resonated \nAlso does career coaching on the side \nShe’s in her 30s \n\nListened to me explain the entire framework"}], "c_139": [{"date": "From original spreadsheet", "notes": "9. Share intro + updates  \na. Background  \ni. \nDone a mix of qualitative/participatory research, strategy and program \ndevelopment,storytelling, strategic foresight, social impact centered, \nlearning,"}], "c_140": [{"date": "From original spreadsheet", "notes": "1. Innovation teams \n2. Bloomberg  \n \nhttps://arena.run/  \nhttps://www.gainpower.org/  \nRisa, Healthy Places By Design - May 1, 2025 \n18. Share intro + updates  \na. Background  \ni. \nDone a mix of qual"}], "c_141": [{"date": "From original spreadsheet", "notes": "Share intro + updates \nBackground \nDone a mix of qualitative/participatory research, strategy and program development,storytelling, strategic foresight, social impact centered, learning, eval, impact"}], "c_142": [{"date": "From original spreadsheet", "notes": "Online space (POVz - street and talent) + in person space (dinner series)\nSUN philosophy\nImpact measurements"}], "c_143": [{"date": "From original spreadsheet", "notes": "Frog, jump\nLead thru influence > process design strategy \n\nShare intro + updates \nBackground \nDone a mix of qualitative/participatory research, strategy and program development,storytelling, strategic"}], "c_144": [{"date": "From original spreadsheet", "notes": "NEW AMERICA sec\nNuclear and AI futures, strategic analysis, better policy for AI and Nuclear Policy\nAI - pilot - human flourishing papers - leverages in house talent, define and distinct from wealth,"}], "c_145": [{"date": "From original spreadsheet", "notes": "Share intro + updates \nBackground \nYouth co design curriculum development - FSJ \nGeorgetown studies \nGeorgetown research IGT \nMental health advocacy, loneliness epidemic \nTWP\nDone a mix of qualitative"}], "c_146": [{"date": "From original spreadsheet", "notes": "1. https://www.radardao.xyz/ \n2. https://www.youngfutures.org/  \n3. Ask hopelab and others to put your writing in newsletter \n \nThere’s an ongoing debate about whether Gen Z and younger generations fa"}], "c_147": [{"date": "From original spreadsheet", "notes": "Terms for Design: UX, Customer Experience, Experiential Design, Event Experience, Service Design, Organizational Design\nLEAN, Agile, LEAN StartUp Practices - innovation.gov  (doesn’t exist anymore)- s"}], "c_148": [{"date": "From original spreadsheet", "notes": "Practicing v. talking about imagination\nLiving model/framework - way of living, existing, finding joy\n7 elements - creative presentation\nLiberation signals: Spirals, cracks, \nRhythm, vibration\nNatural"}], "c_149": [{"date": "From original spreadsheet", "notes": "Scott Galloway - boys and men \nWhat happens in childhood is what happens in adulthood \nMagic in kids volunteering/social change in their communities \nWhere is the agency in childhood  \n \n70. Share int"}], "c_150": [{"date": "From original spreadsheet", "notes": "- \nAshoka  \n- \nCharacters on the bus"}], "c_151": [{"date": "From original spreadsheet", "notes": "Opportunity Collaboration \nhttps://www.linkedin.com/in/sarahrpritchard/ \nhttps://www.linkedin.com/in/aparnarae/ \nShare intro + updates \nBackground \nGeorgetown studies \nGeorgetown research IGT \nTWP\nDon"}], "c_152": [{"date": "From original spreadsheet", "notes": "79. Share intro + updates  \na. Background  \ni. \nGeorgetown studies, Georgetown research IGT  \nii. \nTWP \niii. \nDone a mix of qualitative/participatory research, strategy and program \ndevelopment, strat"}], "c_153": [{"date": "From original spreadsheet", "notes": "97. Share intro + updates  \na. Background  \ni. \nGeorgetown studies  \nii. \nGeorgetown research IGT  \niii. \nTWP \niv. \nDone a mix of qualitative and participatory research, strategic foresight, \nsocial i"}], "c_154": [{"date": "From original spreadsheet", "notes": "110. \nShare intro + updates  \na. Background  \ni. \nGeorgetown studies  \nii. \nGeorgetown research IGT — my role within this research was to \nunderstand how young people understand systems, trauma, traum"}], "c_155": [{"date": "From original spreadsheet", "notes": "Mike Whitecah - MICA  \n \n118. \nShare intro + updates  \na. Background  \ni. \nGeorgetown studies  \nii. \nGeorgetown research IGT  \niii. \nTWP \niv. \nDone a mix of qualitative and participatory research, str"}], "c_156": [{"date": "From original spreadsheet", "notes": "127. \nShare intro + updates  \na. Background  \ni. \nGeorgetown \nii. \nTWP \niii. \nDone a mix of qualitative and participatory research, strategic foresight, \nsocial impact centered, trauma informed  \nb. U"}], "c_157": [{"date": "From original spreadsheet", "notes": "9. From what i can tell, your focus is really on the personal mental health crisis — my work \nfocues on the more existential on top. The compounding nature.  \na. How can bridge mental health conversat"}], "c_158": [{"date": "From original spreadsheet", "notes": "Orgs  \n- \nNationSwell, Design for America, Ashoka, Ideo, Omidyar, B Corp, Impact Hub, Gallup,  \n \nPeople:  \n \n \n- \nArthur Wood (Ashoka, Wellbeing4All, foundation perspective)  \n- \nBarry Howard (New Am"}], "c_159": [{"date": "From original spreadsheet", "notes": "1. Your path across consulting, leadership, and entrepreneurship is so unique—what were \nsome inflection points or moments of transformation for you? A challenge that sticks out, \nor a point of succes"}], "c_160": [{"date": "From original spreadsheet", "notes": "1. How do you make space for nuance beyond toxic cynicism and toxic positivity binary —  \n2. Key q’s  \na. !!! Funding - Resilience forward as opposed to fear based — getting started  \ni. \nPeople don’t"}], "c_161": [{"date": "From original spreadsheet", "notes": "1. Career Transitions & Design Work \nYou’ve moved from higher education and policy-focused work into more research and \ndesign-driven spaces. What drew you toward this shift, and how has your perspect"}], "c_165": [{"date": "From original spreadsheet", "notes": "Over the course of my career, I have been guided by a central question: how can we design \nsystems and leadership practices that take into account identity, mental health and wellbeing, \nand systemic"}], "c_166": [{"date": "From original spreadsheet", "notes": "- \nImagine ourselves - measured reciprocity / perception of work  \n- \nValue openness and engagement of audience \n- \nThe golden rule, storytelling,   \n \n1. CFC introduction  \n \n \na. Key areas of intere"}], "c_171": [{"date": "From original spreadsheet", "notes": "● What’s your origin story?  \na. Was there a moment that sparked your passion for this work? \nb. What’s something about you or your journey that people often misunderstand or \noverlook? \nThe apathy is"}], "c_172": [{"date": "From original spreadsheet", "notes": "Is developing something with marx — kinda consultant gen z thing  \n \nAdam Lerner and May, Solvable - Feb 3, 2025 \n \nMartyr  \nThe maniac - Benjamin Lebatut \nI, you, us, them"}], "c_174": [{"date": "From original spreadsheet", "notes": "- \nAuthoritarianism steals imagination  \n \n \n- \nPolitical imag: Andrew yang, project 2025 \n- \nForesight, school of intl futures  \n- \nBooks  \n- \nWhy we’re polarized, ezra klein \n- \nPolarized, matt gros"}], "c_175": [{"date": "From original spreadsheet", "notes": "PhD - transition design, social eco systems / resilience, wanted to focus more on climate  \nHHS has environmental justice  \nStockholm Resilience Center - What is resilience?  \nPersonal & Career Reflec"}], "c_177": [{"date": "From original spreadsheet", "notes": "- \nMove toward localization that is inextricable and long overdue and yet will require what \ndoes that mean to do it well \n- \nHow do social sector thinking about engaging about lived experience listen"}], "c_182": [{"date": "From original spreadsheet", "notes": "FYP - host events, youth led \n- \nGrassroots → community effort  \n- \nCore phil: we believe that you can do whatever you want, individual flourishing converted \nin social change, decentralized & connect"}], "c_183": [{"date": "From original spreadsheet", "notes": "● What’s your origin story?  \na. Was there a moment that sparked your passion for this work? \ni. \nFacebook whistleblower  \nb. What’s something about you or your journey that people often misunderstand"}], "c_185": [{"date": "From original spreadsheet", "notes": "● Asked me to be involved on the other side of the data of his research  \n● Ntes from convo  \n○ Shallow hum of anxiety \n○ Hyperdigital world as an accelerant  \n○ Innocence→ addiction  \n○ Entrenched ou"}], "c_186": [{"date": "From original spreadsheet", "notes": "● Wilson Center \n○ 2015 - fellow  \n■ Europeans - balkans, no academic and practitioners (1 month to do it and \npresent to state department)  \n● Yugoslavian — ICJ everyone brought genocide claims again"}], "c_187": [{"date": "From original spreadsheet", "notes": "- \nSmall town, loves community, connecting — harrisonburg, richmond \n- \nConsultant at Childfund   \n- \nTech \n- \nUsed light phone for 1.5 yrs \n- \nWriting a book, origins of this research started from wa"}], "c_188": [{"date": "From original spreadsheet", "notes": "1. What is the challenge or situation you had to go through to get to this spot in your \ncareer?  \na. Believe in my own voice \ni. \nHad a charismatic leader \nb. Agency = taken, not given  \ni. \nCreate t"}], "c_191": [{"date": "From original spreadsheet", "notes": "1. Talk to me about the origins of interform  \na. Emo design  \nb. Impact alliance  \nc. Cooperatives web 3  \nd. Ecosystemic awareness solutions for equity  \ne. E - city intergenerational trauma and you"}], "c_192": [{"date": "From original spreadsheet", "notes": "1. What is it like after working in global capacity with UNs and foundation to be at \nGeorgetown or grounded in a higher education setting?  \n2. The way our narratives form is v cultural  \n \nChild Rig"}], "c_194": [{"date": "From original spreadsheet", "notes": "Introduce myself  \nIGT research  \nYouth voices crisis of hope  \nHope as a bridge between harm and healing  \nHope mapping  \n \n1. What do you see as the greatest challenge for young people in sustaining"}], "c_195": [{"date": "From original spreadsheet", "notes": "Steven Pinker - Enlightenment Now \nJim Collins - Good to Great \n- The Illusion of Innovation \nDavid Epstien - Range  \n \n1. What am I looking for →  \na. What sort of projects do you take on ? what is t"}], "c_197": [{"date": "From original spreadsheet", "notes": "Andrew Roth DcDx - Interview Prep\n \n● Knock the cynicism out of activism \n● Used community network strategy to build collective voice hub \n● Hinge - one more hour campaign \n● Andrew roth will be SXSW"}], "c_198": [{"date": "From original spreadsheet", "notes": "Lian CCL - Interview Prep\nObservation \n● Youth space & polycrisis are disconnected intellectual spaces \n○ The way things are: meeting young people where there at \n○ Hopeful minds curriculum - Kathryn"}], "c_199": [{"date": "From original spreadsheet", "notes": "● Will connect me to Amy Green, Head of Research at Hopelab \n● Also recommended Watson fellowships  \nChris Underhill - September 26 , 2024 \n \nChris Underhill - Interview Prep"}], "c_201": [{"date": "From original spreadsheet", "notes": "Andrew Frawley - Interview Prep\n \n- \nResources  \n- \nTom Insaul’s healing \n- \nJED, the full frame initiative, inseparable  \n- \nFind your squad, don’t do this alone"}], "c_202": [{"date": "From original spreadsheet", "notes": "Harris-Campaign Interview - Mitch\n \n- \nSaid he will connect me to Pittsburgh foundation (post-election most likely)"}]};
+const PAL = ['#1A1F5B','#800287','#E75213','#2B6CB0','#276749','#B7791F','#702459','#285E61'];
+
+function ini(n){if(!n)return'?';const p=n.trim().split(/\s+/);return p.length===1?p[0][0].toUpperCase():(p[0][0]+p[p.length-1][0]).toUpperCase()}
+function ac(n){let h=0;for(let i=0;i<(n||'').length;i++)h=(h*31+n.charCodeAt(i))&0xfffffff;return PAL[h%PAL.length]}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function ck(c){return'c_'+c.id}
+function setAv(el,name,sz){el.style.background=ac(name);el.textContent=ini(name);el.className='av av-'+sz}
+function fmtSize(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB'}
+
+// STATE
+let contacts=[],notes={},meetings={},followups={},aiCache={};
+let curId=null,mpId=null,allMode='grid';
+let saveTimer=null;
+let ncFiles=[],mpFiles=[];  // pending file objects: {name, size, text, status}
+
+// STORAGE
+async function load(){
+  const get=async k=>{try{const r=await window.storage.get(k);return r?JSON.parse(r.value):null}catch(e){return null}};
+  contacts=(await get('cf4-contacts'))||SEED;
+  notes=(await get('cf4-notes'))||{};
+  meetings=(await get('cf4-meetings'))||SEED_MEETINGS;
+  followups=(await get('cf4-fu'))||{};
+  aiCache=(await get('cf4-ai'))||{};
+  if(!contacts||!contacts.length)contacts=SEED;
+  // If meetings is empty (first run with new key), seed it
+  if(!meetings||!Object.keys(meetings).length)meetings=SEED_MEETINGS;
+  updateBadge();
+  renderNmList('');
+}
+async function persist(){
+  const set=async(k,v)=>{try{await window.storage.set(k,JSON.stringify(v))}catch(e){}};
+  await set('cf4-contacts',contacts);
+  await set('cf4-notes',notes);
+  await set('cf4-meetings',meetings);
+  await set('cf4-fu',followups);
+  await set('cf4-ai',aiCache);
+}
+
+// NAV
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  updateBadge();
+  if(id==='s-all')renderAll('');
+  if(id==='s-new-meeting'){document.getElementById('nm-search').value='';renderNmList('')}
+  if(id==='s-followup')renderFu();
+}
+function home(){closePanel();closeMp();show('s-home')}
+function updateBadge(){
+  const n=Object.values(followups).filter(Boolean).length;
+  const b=document.getElementById('fu-badge');
+  b.textContent=n;b.style.display=n?'block':'none';
+}
+
+// ── FILE HANDLING ──
+function readFileAsText(file){
+  return new Promise((res,rej)=>{
+    const reader=new FileReader();
+    reader.onload=e=>res(e.target.result);
+    reader.onerror=()=>rej(new Error('Could not read file'));
+    if(file.name.endsWith('.pdf')){
+      // Read as text (basic extraction from PDF binary — works for many PDFs)
+      // For proper PDF parsing we'll extract visible ASCII runs
+      reader.readAsBinaryString(file);
+      reader.onload=e=>{
+        const raw=e.target.result;
+        // Extract text between BT...ET blocks and string literals
+        let text='';
+        const tjMatches=raw.match(/\(([^)]{1,500})\)\s*T[jJ]/g)||[];
+        tjMatches.forEach(m=>{const inner=m.match(/\(([^)]+)\)/);if(inner)text+=inner[1]+' '});
+        // Also grab any readable ASCII runs
+        if(text.length<100){
+          text=raw.replace(/[^\x20-\x7E\n\r\t]/g,' ').replace(/\s{3,}/g,'\n').substring(0,8000);
+        }
+        res(text.substring(0,12000));
+      };
+    } else {
+      reader.readAsText(file);
+    }
+  });
+}
+
+function setupUploadZone(zoneId, inputId, filesList, listId){
+  const zone=document.getElementById(zoneId);
+  const input=document.getElementById(inputId);
+
+  zone.addEventListener('click',()=>input.click());
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over')});
+  zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));
+  zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag-over');handleFiles(Array.from(e.dataTransfer.files),filesList,listId)});
+  input.addEventListener('change',()=>{handleFiles(Array.from(input.files),filesList,listId);input.value=''});
+}
+
+async function handleFiles(files, filesList, listId){
+  for(const file of files){
+    const entry={name:file.name,size:file.size,text:'',status:'reading',docs:[]};
+    filesList.push(entry);
+    renderUploadList(filesList,listId);
+    try{
+      entry.text=await readFileAsText(file);
+      entry.status='ready';
+    }catch(e){
+      entry.text='[Could not read file]';
+      entry.status='error';
+    }
+    renderUploadList(filesList,listId);
+  }
+}
+
+function renderUploadList(filesList, listId){
+  const el=document.getElementById(listId);
+  if(!filesList.length){el.innerHTML='';return}
+  el.innerHTML=filesList.map((f,i)=>`
+    <div class="upload-item">
+      <div class="upload-item-icon">${f.name.endsWith('.pdf')?'📄':f.name.endsWith('.txt')||f.name.endsWith('.md')?'📝':'📎'}</div>
+      <div class="upload-item-name">${esc(f.name)}</div>
+      <div class="upload-item-size">${fmtSize(f.size)}</div>
+      <div class="upload-item-status">${f.status==='reading'?'<div class="dot-pulse"><span></span><span></span><span></span></div>':f.status==='ready'?'<span style="color:var(--orange)">✓</span>':'<span style="color:#c00">✗</span>'}</div>
+      <button class="upload-item-rm" data-idx="${i}">✕</button>
+    </div>
+  `).join('');
+  el.querySelectorAll('.upload-item-rm').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      filesList.splice(parseInt(btn.dataset.idx),1);
+      renderUploadList(filesList,listId);
+    });
+  });
+}
+
+setupUploadZone('nc-upload-zone','nc-file-input',ncFiles,'nc-upload-list');
+setupUploadZone('mp-upload-zone','mp-file-input',mpFiles,'mp-upload-list');
+
+// Combine files text with notes for AI / storage
+function buildNotesWithDocs(notesText, filesList){
+  const docParts=filesList.filter(f=>f.text&&f.status==='ready').map(f=>`\n\n--- Document: ${f.name} ---\n${f.text.substring(0,4000)}`);
+  return notesText+(docParts.length?'\n\n'+docParts.join('\n'):'');
+}
+function buildDocNames(filesList){
+  return filesList.filter(f=>f.status==='ready').map(f=>f.name);
+}
+
+// ── NEW CONTACT ──
+function buildNewContact(){
+  const name=document.getElementById('nc-name').value.trim();
+  if(!name){alert('Please enter a name.');return null}
+  const newId=contacts.length?Math.max(...contacts.map(c=>c.id))+1:1;
+  const rawNotes=document.getElementById('nc-notes').value.trim();
+  const fullNotes=buildNotesWithDocs(rawNotes,ncFiles);
+  const docNames=buildDocNames(ncFiles);
+  const c={id:newId,name,org:document.getElementById('nc-org').value.trim(),li:document.getElementById('nc-li').value.trim(),by:document.getElementById('nc-by').value.trim(),to:document.getElementById('nc-to').value.trim(),notes:'',fu:false,pov:''};
+  if(fullNotes){
+    meetings[ck(c)]=[{date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),notes:fullNotes,docs:docNames}];
+  }
+  return c;
+}
+function clearNcForm(){
+  ['nc-name','nc-org','nc-li','nc-by','nc-to','nc-notes'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('nc-fu').checked=false;
+  ncFiles.length=0;renderUploadList(ncFiles,'nc-upload-list');
+}
+
+document.getElementById('nc-save').addEventListener('click',async()=>{
+  const c=buildNewContact();if(!c)return;
+  if(document.getElementById('nc-fu').checked)followups[ck(c)]=true;
+  contacts.unshift(c);await persist();clearNcForm();home();
+});
+document.getElementById('nc-save-enrich').addEventListener('click',async()=>{
+  const c=buildNewContact();if(!c)return;
+  if(document.getElementById('nc-fu').checked)followups[ck(c)]=true;
+  contacts.unshift(c);await persist();clearNcForm();
+  show('s-all');
+  setTimeout(()=>{openPanel(c.id);setTimeout(()=>runResearch(c.id),500)},300);
+});
+document.getElementById('nc-cancel').addEventListener('click',home);
+document.getElementById('nc-back').addEventListener('click',home);
+
+// ── NEW MEETING LIST ──
+function renderNmList(q){
+  const el=document.getElementById('nm-list');
+  const lq=q.toLowerCase();
+  const list=contacts.filter(c=>!lq||(c.name||'').toLowerCase().includes(lq)||(c.org||'').toLowerCase().includes(lq));
+  if(!list.length){el.innerHTML='<div style="text-align:center;padding:36px;color:var(--muted);font-size:13px">No contacts found</div>';return}
+  el.innerHTML=list.map(c=>{
+    const key=ck(c);
+    const mList=meetings[key]||[];
+    const cnt=mList.length;
+    const hasFu=followups[key];
+    return`<div class="crow" data-id="${c.id}">
+      <div class="av av-sm" style="background:${ac(c.name)}">${ini(c.name)}</div>
+      <div><div class="c-name">${esc(c.name)}</div><div class="c-sub">${esc(c.org||c.by||'—')}</div></div>
+      <div class="c-meta">
+        ${hasFu?'<div class="fu-dot" title="Flagged for follow-up"></div>':''}
+        ${cnt?`<span class="meet-pill">${cnt} meeting${cnt>1?'s':''}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.crow').forEach(row=>{
+    row.addEventListener('click',()=>openMp(parseInt(row.dataset.id)));
+  });
+}
+document.getElementById('nm-search').addEventListener('input',e=>renderNmList(e.target.value));
+document.getElementById('nm-back').addEventListener('click',home);
+
+// ── MEETING SHEET ──
+function openMp(id){
+  mpId=id;
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  const key=ck(c);
+  setAv(document.getElementById('mp-av'),c.name,'md');
+  document.getElementById('mp-name').textContent=c.name;
+  const mList=meetings[key]||[];
+  document.getElementById('mp-meta').textContent=(c.org||'')+(mList.length?'  ·  '+mList.length+' past meeting'+(mList.length>1?'s':''):'');
+  document.getElementById('mp-notes').value='';
+  document.getElementById('mp-fu').checked=!!followups[key];
+  mpFiles.length=0;renderUploadList(mpFiles,'mp-upload-list');
+  renderMpPast(c);
+  document.getElementById('mp-ai-area').innerHTML='';
+  switchMpTab('new');
+  document.getElementById('mp-overlay').classList.add('on');
+}
+function closeMp(){document.getElementById('mp-overlay').classList.remove('on');mpId=null}
+function renderMpPast(c){
+  const key=ck(c);
+  const mList=meetings[key]||[];
+  const el=document.getElementById('mp-past-list');
+  if(!mList.length){el.innerHTML='<div style="font-size:12px;color:var(--muted);padding:6px 0">No previous meeting notes yet.</div>';return}
+  el.innerHTML=[...mList].reverse().map(m=>`
+    <div class="past-note">
+      <div class="pn-date">📅 ${esc(m.date)}</div>
+      <div class="pn-text">${esc(m.notes&&m.notes.length>600?m.notes.substring(0,600)+'…':m.notes)}</div>
+      ${m.docs&&m.docs.length?'<div class="pn-docs">'+m.docs.map(d=>`<span class="pn-doc-chip">📎 ${esc(d)}</span>`).join('')+'</div>':''}
+    </div>`).join('');
+}
+function switchMpTab(tab){
+  document.querySelectorAll('.mtab').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab)});
+  document.querySelectorAll('.tab-pane').forEach(p=>{p.classList.toggle('on',p.id==='tab-'+tab)});
+}
+document.querySelectorAll('.mtab').forEach(b=>b.addEventListener('click',()=>switchMpTab(b.dataset.tab)));
+document.getElementById('mp-close').addEventListener('click',closeMp);
+document.getElementById('mp-cancel').addEventListener('click',closeMp);
+document.getElementById('mp-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('mp-overlay'))closeMp()});
+document.getElementById('mp-save').addEventListener('click',async()=>{
+  if(!mpId)return;
+  const c=contacts.find(x=>x.id===mpId);if(!c)return;
+  const rawNotes=document.getElementById('mp-notes').value.trim();
+  const docNames=buildDocNames(mpFiles);
+  if(!rawNotes&&!docNames.length){alert('Please add some notes or attach a document before saving.');return}
+  const fullNotes=buildNotesWithDocs(rawNotes,mpFiles);
+  const key=ck(c);
+  if(!meetings[key])meetings[key]=[];
+  meetings[key].push({date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),notes:fullNotes,docs:docNames});
+  followups[key]=document.getElementById('mp-fu').checked;
+  await persist();closeMp();updateBadge();
+  renderNmList(document.getElementById('nm-search').value);
+  if(curId===mpId)openPanel(mpId);
+});
+document.getElementById('mp-prep-btn').addEventListener('click',()=>runMpAI('prep'));
+document.getElementById('mp-research-btn').addEventListener('click',()=>runMpAI('research'));
+async function runMpAI(type){
+  const c=contacts.find(x=>x.id===mpId);if(!c)return;
+  const key=ck(c);
+  const mList=meetings[key]||[];
+  const allNotes=mList.map(m=>m.notes).filter(Boolean).join('\n\n').substring(0,6000);
+  const el=document.getElementById('mp-ai-area');
+  const lbl=type==='prep'?'Prep card':'Research';
+  el.innerHTML=`<div class="ai-box"><div class="ai-lbl">✦ ${lbl}</div><div class="ai-txt"><div class="dot-pulse"><span></span><span></span><span></span></div></div></div>`;
+  let prompt;
+  if(type==='prep')prompt=`Kate Barranco (Conscious Futures Studio — futures thinking, civic imagination, healing-centered design, intergenerational work) is meeting with ${c.name}${c.org?' from '+c.org:''}.\n\nAll meeting notes and context:\n${allNotes||'No previous notes.'}\n\nCreate a brief prep card (5 points):\n• 2 opening questions that honor continuity from previous conversations\n• 1 thing from Kate's current work relevant to share\n• 1 collaboration or referral angle to explore\n• 1 thing to genuinely listen for\n\nTone: peer-level intellectual curiosity, warm — not transactional.`;
+  else prompt=`Brief research summary for Kate Barranco on:\nName: ${c.name}\nOrg: ${c.org||'Unknown'}\nLinkedIn: ${c.li||'Not provided'}\nConnected through: ${c.by||'Unknown'}\nExisting notes: ${allNotes.substring(0,1000)||'None'}\n\n5 concise bullets: their expertise, alignment with Kate's work (futures, civic life, healing, intergenerational), notable projects, collaboration angles, one thoughtful opening question.`;
+  const res=await callAI(prompt);
+  el.innerHTML=`<div class="ai-box"><div class="ai-lbl">✦ ${lbl}</div><div class="ai-txt">${esc(res)}</div></div>`;
+}
+
+// ── ALL CONTACTS ──
+function renderAll(q){
+  const lq=(q||'').toLowerCase();
+  const filtered=contacts.filter(c=>{
+    if(!lq)return true;
+    const mList=meetings[ck(c)]||[];
+    const allNotes=mList.map(m=>m.notes).join(' ');
+    return(c.name||'').toLowerCase().includes(lq)||(c.org||'').toLowerCase().includes(lq)||(c.by||'').toLowerCase().includes(lq)||allNotes.toLowerCase().includes(lq);
+  });
+  document.getElementById('s-total').textContent=filtered.length;
+  document.getElementById('s-orgs').textContent=new Set(filtered.map(c=>c.org).filter(Boolean)).size;
+  document.getElementById('s-ref').textContent=filtered.filter(c=>c.by).length;
+  const tm=filtered.reduce((s,c)=>s+(meetings[ck(c)]||[]).length,0);
+  document.getElementById('s-meets').textContent=tm;
+  const isGrid=allMode==='grid';
+  const grid=document.getElementById('all-grid');
+  grid.style.gridTemplateColumns=isGrid?'':'1fr';
+  grid.innerHTML=filtered.map(c=>{
+    const key=ck(c);
+    const mList=meetings[key]||[];
+    const mc=mList.length;
+    const hasFu=followups[key];
+    const latestNote=mc?mList[mList.length-1].notes:'';
+    const noteSnip=latestNote?latestNote.substring(0,120):'';
+    const totalDocs=mList.reduce((s,m)=>s+(m.docs?m.docs.length:0),0);
+    return`<div class="card" data-id="${c.id}">
+      <div class="card-head"><div class="av av-sm" style="background:${ac(c.name)}">${ini(c.name)}</div>
+        <div><div class="card-name">${esc(c.name)}</div><div class="card-org">${esc(c.org||'')}</div></div>
+      </div>
+      <div class="tags">
+        ${c.li?'<span class="tag tag-li">LinkedIn</span>':''}
+        ${c.by?`<span class="tag tag-by">via ${esc(c.by.split(/[,\/]/)[0].trim().substring(0,18))}</span>`:''}
+        ${mc?`<span class="tag tag-m">${mc} meeting${mc>1?'s':''}</span>`:''}
+        ${totalDocs?`<span class="tag tag-li">📎 ${totalDocs} doc${totalDocs>1?'s':''}</span>`:''}
+        ${hasFu?'<span class="tag tag-fu">follow-up</span>':''}
+      </div>
+      ${noteSnip?`<div class="card-note">${esc(noteSnip)}</div>`:''}
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.card').forEach(el=>{
+    el.addEventListener('click',()=>openPanel(parseInt(el.dataset.id)));
+  });
+}
+document.getElementById('all-search').addEventListener('input',e=>renderAll(e.target.value));
+document.getElementById('all-back').addEventListener('click',home);
+document.getElementById('vt-grid').addEventListener('click',function(){allMode='grid';this.classList.add('on');document.getElementById('vt-list').classList.remove('on');renderAll(document.getElementById('all-search').value)});
+document.getElementById('vt-list').addEventListener('click',function(){allMode='list';this.classList.add('on');document.getElementById('vt-grid').classList.remove('on');renderAll(document.getElementById('all-search').value)});
+document.getElementById('all-map-btn').addEventListener('click',()=>{
+  const gw=document.getElementById('all-grid-wrap'),mw=document.getElementById('map-wrap'),btn=document.getElementById('all-map-btn');
+  const isMap=mw.style.display==='flex';
+  if(isMap){mw.style.display='none';gw.style.display='';btn.textContent='◉ Map view'}
+  else{gw.style.display='none';mw.style.display='flex';btn.textContent='⊞ Grid view';renderMap()}
+});
+
+// ── FOLLOW-UP ──
+function renderFu(){
+  const el=document.getElementById('fu-body');
+  const fuContacts=contacts.filter(c=>followups[ck(c)]);
+  if(!fuContacts.length){
+    el.innerHTML='<div class="empty"><div class="empty-icon">◌</div><div style="font-size:14px;color:var(--navy);margin-bottom:4px">Queue is clear</div><div style="font-size:12px">Flag contacts during any conversation and they\'ll appear here.</div></div>';
+    return;
+  }
+  el.innerHTML='<div class="fu-list">'+fuContacts.map(c=>{
+    const key=ck(c);
+    const mList=meetings[key]||[];
+    const last=mList.length?mList[mList.length-1].date:'No recorded date';
+    return`<div class="fu-card" data-id="${c.id}">
+      <div class="av av-sm" style="background:${ac(c.name)}">${ini(c.name)}</div>
+      <div class="fu-info"><div class="fu-name">${esc(c.name)}</div><div class="fu-sub">${esc(c.org||c.by||'—')} · Last: ${esc(last)}</div></div>
+      <button class="done-btn" data-id="${c.id}">✓ Done</button>
+    </div>`;
+  }).join('')+'</div>';
+  el.querySelectorAll('.fu-card').forEach(card=>{
+    card.addEventListener('click',e=>{if(e.target.classList.contains('done-btn'))return;openPanel(parseInt(card.dataset.id))});
+  });
+  el.querySelectorAll('.done-btn').forEach(btn=>{
+    btn.addEventListener('click',async e=>{
+      e.stopPropagation();
+      const c=contacts.find(x=>x.id===parseInt(btn.dataset.id));if(!c)return;
+      followups[ck(c)]=false;await persist();updateBadge();renderFu();
+    });
+  });
+}
+document.getElementById('fu-back').addEventListener('click',home);
+
+// ── DETAIL PANEL ──
+function openPanel(id){
+  curId=id;
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  const key=ck(c);
+  setAv(document.getElementById('p-av'),c.name,'lg');
+  document.getElementById('p-name').textContent=c.name;
+  document.getElementById('p-org').textContent=c.org||'';
+  const mList=meetings[key]||[];
+  document.getElementById('p-meets-ct').textContent=mList.length?mList.length+' meeting'+(mList.length>1?'s':'')+' on record':'No meetings logged yet';
+  if(c.li){document.getElementById('p-li-sec').style.display='';const a=document.getElementById('p-li');a.href=c.li.startsWith('http')?c.li:'https://'+c.li;a.textContent=c.li.replace(/^https?:\/\//,'').replace(/\/$/,'')}
+  else document.getElementById('p-li-sec').style.display='none';
+  document.getElementById('p-by').textContent=c.by||'Not noted';
+  if(c.to){document.getElementById('p-to-sec').style.display='';document.getElementById('p-to').textContent=c.to}
+  else document.getElementById('p-to-sec').style.display='none';
+  const latestNote=mList.length?mList[mList.length-1].notes:(notes[key]||'');
+  document.getElementById('p-notes').value=latestNote;
+  if(mList.length>1){
+    document.getElementById('p-past-sec').style.display='';
+    document.getElementById('p-past').innerHTML=[...mList].slice(0,-1).reverse().map(m=>`
+      <div class="past-note">
+        <div class="pn-date">📅 ${esc(m.date)}</div>
+        <div class="pn-text">${esc(m.notes&&m.notes.length>500?m.notes.substring(0,500)+'…':m.notes)}</div>
+        ${m.docs&&m.docs.length?'<div class="pn-docs">'+m.docs.map(d=>`<span class="pn-doc-chip">📎 ${esc(d)}</span>`).join('')+'</div>':''}
+      </div>`).join('');
+  } else document.getElementById('p-past-sec').style.display='none';
+  renderPanelConns(c);
+  const hasFu=followups[key];
+  const fuBtn=document.getElementById('p-fu-btn');
+  fuBtn.textContent=hasFu?'✓ Flagged for follow-up':'◷ Flag for follow-up';
+  fuBtn.style.cssText=hasFu?'background:rgba(231,82,19,.08);border-color:rgba(231,82,19,.4);color:var(--orange)':'';
+  const cached=aiCache[key];
+  if(cached){document.getElementById('p-ai-box').style.display='';document.getElementById('p-ai-txt').textContent=cached}
+  else document.getElementById('p-ai-box').style.display='none';
+  document.getElementById('panel-overlay').classList.add('on');
+  document.getElementById('panel').classList.add('on');
+}
+function renderPanelConns(c){
+  const el=document.getElementById('p-conns');
+  const conns=[];
+  if(c.by){const bl=c.by.toLowerCase();const con=contacts.find(x=>x.id!==c.id&&bl.includes(x.name.toLowerCase().split(' ')[0])&&x.name.split(' ')[0].length>2);if(con)conns.push({lbl:'Introduced by',c:con,col:'#E75213'})}
+  contacts.filter(x=>x.id!==c.id&&x.by).forEach(x=>{const xb=x.by.toLowerCase();if(c.name.toLowerCase().split(' ').some(p=>p.length>3&&xb.includes(p)))conns.push({lbl:'Introduced to',c:x,col:'#800287'})});
+  if(c.org){const og=c.org.toLowerCase().split(' ')[0];if(og.length>3)contacts.filter(x=>x.id!==c.id&&(x.org||'').toLowerCase().includes(og)).slice(0,2).forEach(x=>conns.push({lbl:'Same org',c:x,col:'#1A1F5B'}))}
+  if(!conns.length){el.innerHTML='<div style="font-size:12px;color:var(--muted)">No mapped connections yet</div>';return}
+  el.innerHTML='';
+  conns.slice(0,5).forEach(cn=>{
+    const chip=document.createElement('div');chip.className='conn-chip';
+    chip.innerHTML=`<div class="conn-dot" style="background:${cn.col}"></div><span class="conn-lbl">${cn.lbl}</span><span>${esc(cn.c.name)}</span>`;
+    chip.addEventListener('click',()=>openPanel(cn.c.id));
+    el.appendChild(chip);
+  });
+}
+function closePanel(){document.getElementById('panel-overlay').classList.remove('on');document.getElementById('panel').classList.remove('on');curId=null}
+document.getElementById('panel-close').addEventListener('click',closePanel);
+document.getElementById('panel-overlay').addEventListener('click',closePanel);
+document.getElementById('p-notes').addEventListener('input',function(){
+  if(!curId)return;
+  const c=contacts.find(x=>x.id===curId);if(!c)return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    // Update the latest meeting entry note
+    const key=ck(c);
+    const mList=meetings[key]||[];
+    if(mList.length){mList[mList.length-1].notes=this.value}
+    else{meetings[key]=[{date:'Added note',notes:this.value,docs:[]}]}
+    await persist();
+    const ind=document.getElementById('save-ind');ind.classList.add('on');setTimeout(()=>ind.classList.remove('on'),1400);
+  },900);
+});
+document.getElementById('p-fu-btn').addEventListener('click',async()=>{
+  if(!curId)return;const c=contacts.find(x=>x.id===curId);if(!c)return;
+  followups[ck(c)]=!followups[ck(c)];await persist();updateBadge();openPanel(curId);
+});
+document.getElementById('p-research').addEventListener('click',()=>runResearch(curId));
+document.getElementById('p-prep').addEventListener('click',()=>runPrep(curId));
+document.getElementById('p-new-meeting-btn').addEventListener('click',()=>{if(curId)openMp(curId)});
+
+async function runResearch(id){
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  const key=ck(c);
+  const mList=meetings[key]||[];
+  const notesCtx=mList.map(m=>m.notes).filter(Boolean).join('\n\n').substring(0,2000);
+  document.getElementById('p-ai-box').style.display='';
+  document.getElementById('p-ai-txt').innerHTML='<div class="dot-pulse"><span></span><span></span><span></span></div>';
+  const res=await callAI(`Research brief for Kate Barranco (Conscious Futures Studio) on:\nName: ${c.name}\nOrg: ${c.org||'Unknown'}\nLinkedIn: ${c.li||'N/A'}\nConnected via: ${c.by||'Unknown'}\nExisting notes: ${notesCtx||'None'}\n\n5 concise bullets: their expertise, alignment with futures/civic/healing/intergenerational work, notable projects, collaboration angles, one thoughtful opening question.`);
+  document.getElementById('p-ai-txt').textContent=res;
+  aiCache[key]=res;persist();
+}
+async function runPrep(id){
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  const key=ck(c);
+  const mList=meetings[key]||[];
+  const allNotes=mList.map(m=>m.notes).filter(Boolean).join('\n\n').substring(0,4000);
+  document.getElementById('p-ai-box').style.display='';
+  document.getElementById('p-ai-txt').innerHTML='<div class="dot-pulse"><span></span><span></span><span></span></div>';
+  const res=await callAI(`Kate Barranco (Conscious Futures Studio) is meeting with ${c.name}${c.org?' from '+c.org:''}.\nHistory and context:\n${allNotes||'No prior notes.'}\n\nPrep card (5 items): 2 questions honoring continuity, what to share from Kate's current work, one collaboration angle, what to listen for. Peer-level, warm, curious.`);
+  document.getElementById('p-ai-txt').textContent=res;
+  aiCache[key]=res;persist();
+}
+
+// ── AI ──
+async function callAI(prompt){
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    return d.content?.find(b=>b.type==='text')?.text||'No response.';
+  }catch(e){return'Could not reach AI — check connection and try again.'}
+}
+
+// ── MAP ──
+let ms={sc:1,ox:0,oy:0,drag:false,lx:0,ly:0},mnodes=[],medges=[];
+function renderMap(){
+  const canvas=document.getElementById('map-canvas');
+  const wrap=document.getElementById('map-wrap');
+  canvas.width=wrap.clientWidth;canvas.height=wrap.clientHeight;
+  const pool=contacts.filter(c=>c.by||c.to).slice(0,50);
+  if(pool.length<8)pool.push(...contacts.slice(0,Math.min(32,contacts.length)));
+  const uniq=[...new Map(pool.map(c=>[c.id,c])).values()].slice(0,50);
+  const W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,R=Math.min(W,H)*0.38;
+  ms={sc:1,ox:0,oy:0,drag:false,lx:0,ly:0};
+  mnodes=uniq.map((c,i)=>{const a=(i/uniq.length)*Math.PI*2,r=R*(0.3+Math.random()*0.7);return{c,x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r}});
+  medges=[];
+  mnodes.forEach(n=>{if(!n.c.by)return;const bl=n.c.by.toLowerCase();const t=mnodes.find(m=>m.c.id!==n.c.id&&bl.includes(m.c.name.toLowerCase().split(' ')[0])&&m.c.name.split(' ')[0].length>2);if(t)medges.push({f:n,t})});
+  drawMap(canvas);
+  canvas.onmousedown=e=>{ms.drag=true;ms.lx=e.clientX;ms.ly=e.clientY};
+  canvas.onmouseup=()=>{ms.drag=false};
+  canvas.onmousemove=e=>{if(!ms.drag)return;ms.ox+=e.clientX-ms.lx;ms.oy+=e.clientY-ms.ly;ms.lx=e.clientX;ms.ly=e.clientY;drawMap(canvas)};
+  canvas.onwheel=e=>{e.preventDefault();ms.sc=Math.max(.3,Math.min(3,ms.sc*(e.deltaY>0?.9:1.1)));drawMap(canvas)};
+  canvas.onclick=e=>{const rect=canvas.getBoundingClientRect();const mx=(e.clientX-rect.left-ms.ox)/ms.sc,my=(e.clientY-rect.top-ms.oy)/ms.sc;const hit=mnodes.find(n=>Math.hypot(n.x-mx,n.y-my)<14);if(hit)openPanel(hit.c.id)};
+}
+function drawMap(canvas){
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save();ctx.translate(ms.ox,ms.oy);ctx.scale(ms.sc,ms.sc);
+  medges.forEach(e=>{ctx.beginPath();ctx.moveTo(e.f.x,e.f.y);ctx.lineTo(e.t.x,e.t.y);ctx.strokeStyle='rgba(128,2,135,0.14)';ctx.lineWidth=1;ctx.stroke()});
+  mnodes.forEach(n=>{
+    ctx.beginPath();ctx.arc(n.x,n.y,11,0,Math.PI*2);ctx.fillStyle=ac(n.c.name);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='500 8px "Inter Tight",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ini(n.c.name),n.x,n.y);
+    if(ms.sc>0.6){ctx.fillStyle='rgba(26,31,91,0.72)';ctx.font='10px "Inter Tight",sans-serif';ctx.fillText(n.c.name.split(' ')[0],n.x,n.y+17)}
+  });
+  ctx.restore();
+}
+
+// HOME NAV
+document.getElementById('btn-new-contact').addEventListener('click',()=>show('s-new-contact'));
+document.getElementById('btn-new-meeting').addEventListener('click',()=>show('s-new-meeting'));
+document.getElementById('btn-view-all').addEventListener('click',()=>show('s-all'));
+document.getElementById('btn-followup').addEventListener('click',()=>show('s-followup'));
+
+// EXPORT
+document.getElementById('btn-export').addEventListener('click',()=>{
+  const data={contacts,meetings,notes,followups,aiCache,exportedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const date=new Date().toISOString().slice(0,10);
+  a.href=url;a.download=`conscious-futures-network-${date}.json`;
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(url);
+});
+// hover style
+document.getElementById('btn-export').addEventListener('mouseenter',function(){this.style.background='var(--cream)';this.style.color='var(--navy)'});
+document.getElementById('btn-export').addEventListener('mouseleave',function(){this.style.background='none';this.style.color='var(--muted)'});
+document.getElementById('btn-import-label').addEventListener('mouseenter',function(){this.style.background='var(--cream)';this.style.color='var(--navy)'});
+document.getElementById('btn-import-label').addEventListener('mouseleave',function(){this.style.background='none';this.style.color='var(--muted)'});
+
+// IMPORT
+document.getElementById('btn-import-input').addEventListener('change',async function(){
+  const file=this.files[0];if(!file)return;
+  try{
+    const text=await file.text();
+    const data=JSON.parse(text);
+    if(!data.contacts||!Array.isArray(data.contacts))throw new Error('Invalid backup file');
+    if(!confirm(`Restore backup from ${data.exportedAt?new Date(data.exportedAt).toLocaleDateString():'unknown date'}?\n\nThis will replace your current data with ${data.contacts.length} contacts. Your existing data will be overwritten.`))return;
+    contacts=data.contacts||[];
+    meetings=data.meetings||{};
+    notes=data.notes||{};
+    followups=data.followups||{};
+    aiCache=data.aiCache||{};
+    await persist();
+    updateBadge();
+    const conf=document.getElementById('import-confirm');
+    conf.style.display='inline';setTimeout(()=>conf.style.display='none',2500);
+  }catch(e){alert('Could not read that file — make sure it\'s a backup downloaded from this app.')}
+  this.value='';
+});
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanel();closeMp()}});
+load();
+</script>
+</body>
+</html>
