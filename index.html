@@ -256,7 +256,7 @@ body{font-family:"Inter Tight",sans-serif;background:var(--bg);color:var(--text)
 <div class="screen" id="s-new-contact">
   <div class="sh">
     <button class="sh-back" id="nc-back">←</button>
-    <span class="sh-title">New contact</span>
+    <span class="sh-title" id="nc-title">New contact</span>
   </div>
   <div class="form-scroll">
     <div class="fsec">Who did you meet?</div>
@@ -268,6 +268,7 @@ body{font-family:"Inter Tight",sans-serif;background:var(--bg);color:var(--text)
     <div class="fg"><div class="fl">Who introduced you / how did you meet?</div><input class="fi" id="nc-by" placeholder="e.g. Aditi Juneja, cold LinkedIn, TED event…"></div>
     <div class="fg"><div class="fl">People they connected you to</div><input class="fi" id="nc-to" placeholder="Referrals or warm intros they offered"></div>
 
+    <div id="nc-meeting-block">
     <div class="fsec">Notes from this conversation</div>
     <div class="fg">
       <div class="fl">Notes</div>
@@ -286,10 +287,15 @@ body{font-family:"Inter Tight",sans-serif;background:var(--bg);color:var(--text)
       </div>
       <div class="upload-list" id="nc-upload-list"></div>
     </div>
+    </div>
 
     <div class="fu-check" id="nc-fu-wrap">
       <input type="checkbox" id="nc-fu">
       <label for="nc-fu" class="fu-check-txt">Flag for follow-up <small>Check this and they'll appear in your Follow-up queue — a prompt to reach out after your conversation</small></label>
+    </div>
+    <div class="fg" id="nc-fu-note-wrap" style="display:none;margin-top:8px">
+      <div class="fl">What do you want to follow up about?</div>
+      <textarea class="fi ta" id="nc-fu-note" placeholder="e.g. Send the report by Friday, ask about the grant deadline…" style="min-height:70px"></textarea>
     </div>
   </div>
   <div class="form-footer">
@@ -386,9 +392,14 @@ body{font-family:"Inter Tight",sans-serif;background:var(--bg);color:var(--text)
       <div class="plabel">Network connections</div>
       <div id="p-conns"></div>
     </div>
+    <div class="psec" id="p-fu-note-sec" style="display:none">
+      <div class="plabel">Follow-up note</div>
+      <textarea class="panel-notes" id="p-fu-note" placeholder="What do you want to follow up about?"></textarea>
+    </div>
     <div class="psec">
       <div class="plabel">Actions</div>
       <div class="panel-actions">
+        <button class="btn" id="p-edit-btn">✎ Edit profile</button>
         <button class="btn ai" id="p-research">✦ Research</button>
         <button class="btn" id="p-prep">✦ Prep call</button>
         <button class="btn" id="p-fu-btn">◷ Flag follow-up</button>
@@ -438,6 +449,10 @@ body{font-family:"Inter Tight",sans-serif;background:var(--bg);color:var(--text)
           <input type="checkbox" id="mp-fu">
           <label for="mp-fu" class="fu-check-txt">Flag for follow-up <small>Add to your follow-up queue</small></label>
         </div>
+        <div class="fg" id="mp-fu-note-wrap" style="display:none;margin-top:8px">
+          <div class="fl">What do you want to follow up about?</div>
+          <textarea class="fi ta" id="mp-fu-note" placeholder="e.g. Send the report by Friday, ask about the grant deadline…" style="min-height:70px"></textarea>
+        </div>
       </div>
       <div class="tab-pane" id="tab-past">
         <div id="mp-past-list"></div>
@@ -470,9 +485,9 @@ function setAv(el,name,sz){el.style.background=ac(name);el.textContent=ini(name)
 function fmtSize(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB'}
 
 // STATE
-let contacts=[],notes={},meetings={},followups={},aiCache={};
-let curId=null,mpId=null,allMode='grid';
-let saveTimer=null;
+let contacts=[],notes={},meetings={},followups={},followupNotes={},aiCache={};
+let curId=null,mpId=null,allMode='grid',editingId=null;
+let saveTimer=null,fuNoteSaveTimer=null;
 let ncFiles=[],mpFiles=[];  // pending file objects: {name, size, text, status}
 
 // STORAGE
@@ -485,6 +500,7 @@ async function load(){
   const rawMeetings=await get('cf4-meetings');
   meetings=rawMeetings||SEED_MEETINGS;
   followups=(await get('cf4-fu'))||{};
+  followupNotes=(await get('cf4-fu-notes'))||{};
   aiCache=(await get('cf4-ai'))||{};
   if(!contacts||!contacts.length)contacts=SEED;
   // If meetings is empty (first run with new key), seed it
@@ -499,6 +515,7 @@ async function persist(){
   await set('cf4-notes',notes);
   await set('cf4-meetings',meetings);
   await set('cf4-fu',followups);
+  await set('cf4-fu-notes',followupNotes);
   await set('cf4-ai',aiCache);
 }
 
@@ -621,25 +638,84 @@ function buildNewContact(){
   return c;
 }
 function clearNcForm(){
-  ['nc-name','nc-org','nc-li','nc-by','nc-to','nc-notes'].forEach(i=>document.getElementById(i).value='');
+  ['nc-name','nc-org','nc-li','nc-by','nc-to','nc-notes','nc-fu-note'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('nc-fu').checked=false;
+  document.getElementById('nc-fu-note-wrap').style.display='none';
   ncFiles.length=0;renderUploadList(ncFiles,'nc-upload-list');
+}
+function applyFuNote(key,noteVal){
+  const v=(noteVal||'').trim();
+  if(v)followupNotes[key]=v;
+}
+
+// ── EDIT PROFILE ──
+function resetNcUiToNew(){
+  editingId=null;
+  document.getElementById('nc-title').textContent='New contact';
+  document.getElementById('nc-meeting-block').style.display='';
+  document.getElementById('nc-fu-wrap').style.display='';
+  document.getElementById('nc-save-enrich').style.display='';
+  document.getElementById('nc-save').textContent='Save contact';
+}
+function openEditContact(id){
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  clearNcForm();
+  editingId=id;
+  document.getElementById('nc-name').value=c.name||'';
+  document.getElementById('nc-org').value=c.org||'';
+  document.getElementById('nc-li').value=c.li||'';
+  document.getElementById('nc-by').value=c.by||'';
+  document.getElementById('nc-to').value=c.to||'';
+  document.getElementById('nc-title').textContent='Edit profile';
+  document.getElementById('nc-meeting-block').style.display='none';
+  document.getElementById('nc-fu-wrap').style.display='none';
+  document.getElementById('nc-save-enrich').style.display='none';
+  document.getElementById('nc-save').textContent='Save changes';
+  closePanel();
+  show('s-new-contact');
+}
+function cancelNcEdit(){
+  const id=editingId;
+  resetNcUiToNew();
+  clearNcForm();
+  if(id!==null){show('s-all');setTimeout(()=>openPanel(id),150)}
+  else home();
 }
 
 document.getElementById('nc-save').addEventListener('click',async()=>{
+  if(editingId!==null){
+    const c=contacts.find(x=>x.id===editingId);if(!c)return;
+    const name=document.getElementById('nc-name').value.trim();
+    if(!name){alert('Please enter a name.');return}
+    c.name=name;
+    c.org=document.getElementById('nc-org').value.trim();
+    c.li=document.getElementById('nc-li').value.trim();
+    c.by=document.getElementById('nc-by').value.trim();
+    c.to=document.getElementById('nc-to').value.trim();
+    await persist();
+    const savedId=editingId;
+    resetNcUiToNew();
+    clearNcForm();
+    show('s-all');
+    setTimeout(()=>openPanel(savedId),150);
+    return;
+  }
   const c=buildNewContact();if(!c)return;
-  if(document.getElementById('nc-fu').checked)followups[ck(c)]=true;
+  if(document.getElementById('nc-fu').checked){followups[ck(c)]=true;applyFuNote(ck(c),document.getElementById('nc-fu-note').value)}
   contacts.unshift(c);await persist();clearNcForm();home();
 });
 document.getElementById('nc-save-enrich').addEventListener('click',async()=>{
   const c=buildNewContact();if(!c)return;
-  if(document.getElementById('nc-fu').checked)followups[ck(c)]=true;
+  if(document.getElementById('nc-fu').checked){followups[ck(c)]=true;applyFuNote(ck(c),document.getElementById('nc-fu-note').value)}
   contacts.unshift(c);await persist();clearNcForm();
   show('s-all');
   setTimeout(()=>{openPanel(c.id);setTimeout(()=>runResearch(c.id),500)},300);
 });
-document.getElementById('nc-cancel').addEventListener('click',home);
-document.getElementById('nc-back').addEventListener('click',home);
+document.getElementById('nc-cancel').addEventListener('click',cancelNcEdit);
+document.getElementById('nc-back').addEventListener('click',cancelNcEdit);
+document.getElementById('nc-fu').addEventListener('change',function(){
+  document.getElementById('nc-fu-note-wrap').style.display=this.checked?'':'none';
+});
 
 // ── NEW MEETING LIST ──
 function renderNmList(q){
@@ -679,6 +755,8 @@ function openMp(id){
   document.getElementById('mp-meta').textContent=(c.org||'')+(mList.length?'  ·  '+mList.length+' past meeting'+(mList.length>1?'s':''):'');
   document.getElementById('mp-notes').value='';
   document.getElementById('mp-fu').checked=!!followups[key];
+  document.getElementById('mp-fu-note').value=followupNotes[key]||'';
+  document.getElementById('mp-fu-note-wrap').style.display=followups[key]?'':'none';
   mpFiles.length=0;renderUploadList(mpFiles,'mp-upload-list');
   renderMpPast(c);
   document.getElementById('mp-ai-area').innerHTML='';
@@ -706,6 +784,9 @@ document.querySelectorAll('.mtab').forEach(b=>b.addEventListener('click',()=>swi
 document.getElementById('mp-close').addEventListener('click',closeMp);
 document.getElementById('mp-cancel').addEventListener('click',closeMp);
 document.getElementById('mp-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('mp-overlay'))closeMp()});
+document.getElementById('mp-fu').addEventListener('change',function(){
+  document.getElementById('mp-fu-note-wrap').style.display=this.checked?'':'none';
+});
 document.getElementById('mp-save').addEventListener('click',async()=>{
   if(!mpId)return;
   const c=contacts.find(x=>x.id===mpId);if(!c)return;
@@ -717,6 +798,7 @@ document.getElementById('mp-save').addEventListener('click',async()=>{
   if(!meetings[key])meetings[key]=[];
   meetings[key].push({date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),notes:fullNotes,docs:docNames});
   followups[key]=document.getElementById('mp-fu').checked;
+  applyFuNote(key,document.getElementById('mp-fu-note').value);
   await persist();closeMp();updateBadge();
   renderNmList(document.getElementById('nm-search').value);
   if(curId===mpId)openPanel(mpId);
@@ -804,9 +886,11 @@ function renderFu(){
     const key=ck(c);
     const mList=meetings[key]||[];
     const last=mList.length?mList[mList.length-1].date:'No recorded date';
+    const note=followupNotes[key];
+    const noteSnip=note?(note.length>70?note.substring(0,70)+'…':note):'';
     return`<div class="fu-card" data-id="${c.id}">
       <div class="av av-sm" style="background:${ac(c.name)}">${ini(c.name)}</div>
-      <div class="fu-info"><div class="fu-name">${esc(c.name)}</div><div class="fu-sub">${esc(c.org||c.by||'—')} · Last: ${esc(last)}</div></div>
+      <div class="fu-info"><div class="fu-name">${esc(c.name)}</div><div class="fu-sub">${esc(c.org||c.by||'—')} · Last: ${esc(last)}</div>${noteSnip?`<div class="fu-sub" style="color:var(--orange);margin-top:2px">✎ ${esc(noteSnip)}</div>`:''}</div>
       <button class="done-btn" data-id="${c.id}">✓ Done</button>
     </div>`;
   }).join('')+'</div>';
@@ -854,6 +938,8 @@ function openPanel(id){
   const fuBtn=document.getElementById('p-fu-btn');
   fuBtn.textContent=hasFu?'✓ Flagged for follow-up':'◷ Flag for follow-up';
   fuBtn.style.cssText=hasFu?'background:rgba(231,82,19,.08);border-color:rgba(231,82,19,.4);color:var(--orange)':'';
+  document.getElementById('p-fu-note').value=followupNotes[key]||'';
+  document.getElementById('p-fu-note-sec').style.display=hasFu?'':'none';
   const cached=aiCache[key];
   if(cached){document.getElementById('p-ai-box').style.display='';document.getElementById('p-ai-txt').textContent=cached}
   else document.getElementById('p-ai-box').style.display='none';
@@ -896,6 +982,17 @@ document.getElementById('p-fu-btn').addEventListener('click',async()=>{
   if(!curId)return;const c=contacts.find(x=>x.id===curId);if(!c)return;
   followups[ck(c)]=!followups[ck(c)];await persist();updateBadge();openPanel(curId);
 });
+document.getElementById('p-fu-note').addEventListener('input',function(){
+  if(!curId)return;
+  const c=contacts.find(x=>x.id===curId);if(!c)return;
+  clearTimeout(fuNoteSaveTimer);
+  fuNoteSaveTimer=setTimeout(async()=>{
+    followupNotes[ck(c)]=this.value;
+    await persist();
+    const ind=document.getElementById('save-ind');ind.classList.add('on');setTimeout(()=>ind.classList.remove('on'),1400);
+  },900);
+});
+document.getElementById('p-edit-btn').addEventListener('click',()=>{if(curId)openEditContact(curId)});
 document.getElementById('p-research').addEventListener('click',()=>runResearch(curId));
 document.getElementById('p-prep').addEventListener('click',()=>runPrep(curId));
 document.getElementById('p-new-meeting-btn').addEventListener('click',()=>{if(curId)openMp(curId)});
@@ -966,7 +1063,7 @@ function drawMap(canvas){
 }
 
 // HOME NAV
-document.getElementById('btn-new-contact').addEventListener('click',()=>show('s-new-contact'));
+document.getElementById('btn-new-contact').addEventListener('click',()=>{resetNcUiToNew();clearNcForm();show('s-new-contact')});
 document.getElementById('btn-new-meeting').addEventListener('click',()=>show('s-new-meeting'));
 document.getElementById('btn-view-all').addEventListener('click',()=>show('s-all'));
 document.getElementById('btn-followup').addEventListener('click',()=>show('s-followup'));
