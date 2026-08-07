@@ -481,6 +481,14 @@ function ini(n){if(!n)return'?';const p=n.trim().split(/\s+/);return p.length===
 function ac(n){let h=0;for(let i=0;i<(n||'').length;i++)h=(h*31+n.charCodeAt(i))&0xfffffff;return PAL[h%PAL.length]}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function ck(c){return'c_'+c.id}
+// Strict full-name match: only true if `fullName` appears whole (word-bounded) inside `text`.
+// Prevents false "Introduced by/to" links from shared first names (e.g. "Tim Fish" matching a
+// "by" field of "Tim Galles", or "Anna X" matching "...Arianna...").
+function nameMatch(text,fullName){
+  if(!text||!fullName)return false;
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  try{return new RegExp('\\b'+esc(fullName.trim().toLowerCase())+'\\b','i').test(text.toLowerCase())}catch(e){return false}
+}
 function setAv(el,name,sz){el.style.background=ac(name);el.textContent=ini(name);el.className='av av-'+sz}
 function fmtSize(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB'}
 
@@ -488,37 +496,44 @@ function fmtSize(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/10
 let contacts=[],notes={},meetings={},followups={},followupNotes={},followupFlaggedAt={},aiCache={};
 let curId=null,mpId=null,allMode='grid',editingId=null;
 let saveTimer=null,fuNoteSaveTimer=null;
+let dataLoaded=false;
 let ncFiles=[],mpFiles=[];  // pending file objects: {name, size, text, status}
 
 // STORAGE
 const API_URL='https://script.google.com/macros/s/AKfycbyehhqYt7W2vx66KvS3FIIYXu9p-r8Xq7L-RyxI8YNM_ysOe8Vzct3zseOQdxzA1fycuw/exec';
 async function load(){
   const get=async k=>{try{const r=await fetch(API_URL+'?key='+encodeURIComponent(k));const j=await r.json();return j&&j.value?JSON.parse(j.value):null}catch(e){return null}};
-  const rawContacts=await get('cf4-contacts');
+  const[rawContacts,rawNotes,rawMeetings,rawFu,rawFuNotes,rawFuFlagged,rawAi]=await Promise.all([
+    get('cf4-contacts'),get('cf4-notes'),get('cf4-meetings'),get('cf4-fu'),get('cf4-fu-notes'),get('cf4-fu-flagged'),get('cf4-ai')
+  ]);
   contacts=rawContacts||SEED;
-  notes=(await get('cf4-notes'))||{};
-  const rawMeetings=await get('cf4-meetings');
+  notes=rawNotes||{};
   meetings=rawMeetings||SEED_MEETINGS;
-  followups=(await get('cf4-fu'))||{};
-  followupNotes=(await get('cf4-fu-notes'))||{};
-  followupFlaggedAt=(await get('cf4-fu-flagged'))||{};
-  aiCache=(await get('cf4-ai'))||{};
+  followups=rawFu||{};
+  followupNotes=rawFuNotes||{};
+  followupFlaggedAt=rawFuFlagged||{};
+  aiCache=rawAi||{};
   if(!contacts||!contacts.length)contacts=SEED;
   // If meetings is empty (first run with new key), seed it
   if(!meetings||!Object.keys(meetings).length)meetings=SEED_MEETINGS;
+  dataLoaded=true;
   updateBadge();
   renderNmList('');
+  const allScreen=document.getElementById('s-all');
+  if(allScreen&&allScreen.classList.contains('active'))renderAll(document.getElementById('all-search').value||'');
   if(!rawContacts)persist(); // first run against a fresh sheet: seed it with current data
 }
 async function persist(){
   const set=async(k,v)=>{try{await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:k,value:JSON.stringify(v)})})}catch(e){}};
-  await set('cf4-contacts',contacts);
-  await set('cf4-notes',notes);
-  await set('cf4-meetings',meetings);
-  await set('cf4-fu',followups);
-  await set('cf4-fu-notes',followupNotes);
-  await set('cf4-fu-flagged',followupFlaggedAt);
-  await set('cf4-ai',aiCache);
+  await Promise.all([
+    set('cf4-contacts',contacts),
+    set('cf4-notes',notes),
+    set('cf4-meetings',meetings),
+    set('cf4-fu',followups),
+    set('cf4-fu-notes',followupNotes),
+    set('cf4-fu-flagged',followupFlaggedAt),
+    set('cf4-ai',aiCache)
+  ]);
 }
 
 // NAV
@@ -526,7 +541,10 @@ function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   updateBadge();
-  if(id==='s-all')renderAll('');
+  if(id==='s-all'){
+    if(dataLoaded)renderAll('');
+    else document.getElementById('all-grid').innerHTML='<div style="padding:40px;text-align:center;color:#888">Loading contacts…</div>';
+  }
   if(id==='s-new-meeting'){document.getElementById('nm-search').value='';renderNmList('')}
   if(id==='s-followup')renderFu();
 }
@@ -691,6 +709,9 @@ function cancelNcEdit(){
 }
 
 document.getElementById('nc-save').addEventListener('click',async()=>{
+  const btn=document.getElementById('nc-save');
+  if(btn.disabled)return; // guard against double-click piling up extra saves
+  const prevText=btn.textContent;
   if(editingId!==null){
     const c=contacts.find(x=>x.id===editingId);if(!c)return;
     const name=document.getElementById('nc-name').value.trim();
@@ -700,22 +721,35 @@ document.getElementById('nc-save').addEventListener('click',async()=>{
     c.li=document.getElementById('nc-li').value.trim();
     c.by=document.getElementById('nc-by').value.trim();
     c.to=document.getElementById('nc-to').value.trim();
+    btn.disabled=true;btn.textContent='Saving…';
     await persist();
     const savedId=editingId;
     resetNcUiToNew();
     clearNcForm();
+    btn.disabled=false;
     show('s-all');
     setTimeout(()=>openPanel(savedId),150);
     return;
   }
   const c=buildNewContact();if(!c)return;
   if(document.getElementById('nc-fu').checked){setFu(ck(c),true);applyFuNote(ck(c),document.getElementById('nc-fu-note').value)}
-  contacts.unshift(c);await persist();clearNcForm();home();
+  contacts.unshift(c);
+  btn.disabled=true;btn.textContent='Saving…';
+  await persist();
+  btn.disabled=false;btn.textContent=prevText;
+  clearNcForm();home();
 });
 document.getElementById('nc-save-enrich').addEventListener('click',async()=>{
+  const btn=document.getElementById('nc-save-enrich');
+  if(btn.disabled)return;
   const c=buildNewContact();if(!c)return;
   if(document.getElementById('nc-fu').checked){setFu(ck(c),true);applyFuNote(ck(c),document.getElementById('nc-fu-note').value)}
-  contacts.unshift(c);await persist();clearNcForm();
+  contacts.unshift(c);
+  const prevText=btn.textContent;
+  btn.disabled=true;btn.textContent='Saving…';
+  await persist();
+  btn.disabled=false;btn.textContent=prevText;
+  clearNcForm();
   show('s-all');
   setTimeout(()=>{openPanel(c.id);setTimeout(()=>runResearch(c.id),500)},300);
 });
@@ -957,8 +991,8 @@ function openPanel(id){
 function renderPanelConns(c){
   const el=document.getElementById('p-conns');
   const conns=[];
-  if(c.by){const bl=c.by.toLowerCase();const con=contacts.find(x=>x.id!==c.id&&bl.includes(x.name.toLowerCase().split(' ')[0])&&x.name.split(' ')[0].length>2);if(con)conns.push({lbl:'Introduced by',c:con,col:'#E75213'})}
-  contacts.filter(x=>x.id!==c.id&&x.by).forEach(x=>{const xb=x.by.toLowerCase();if(c.name.toLowerCase().split(' ').some(p=>p.length>3&&xb.includes(p)))conns.push({lbl:'Introduced to',c:x,col:'#800287'})});
+  if(c.by){const con=contacts.find(x=>x.id!==c.id&&nameMatch(c.by,x.name));if(con)conns.push({lbl:'Introduced by',c:con,col:'#E75213'})}
+  contacts.filter(x=>x.id!==c.id&&x.by).forEach(x=>{if(nameMatch(x.by,c.name))conns.push({lbl:'Introduced to',c:x,col:'#800287'})});
   if(c.org){const og=c.org.toLowerCase().split(' ')[0];if(og.length>3)contacts.filter(x=>x.id!==c.id&&(x.org||'').toLowerCase().includes(og)).slice(0,2).forEach(x=>conns.push({lbl:'Same org',c:x,col:'#1A1F5B'}))}
   if(!conns.length){el.innerHTML='<div style="font-size:12px;color:var(--muted)">No mapped connections yet</div>';return}
   el.innerHTML='';
@@ -1050,7 +1084,7 @@ function renderMap(){
   ms={sc:1,ox:0,oy:0,drag:false,lx:0,ly:0};
   mnodes=uniq.map((c,i)=>{const a=(i/uniq.length)*Math.PI*2,r=R*(0.3+Math.random()*0.7);return{c,x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r}});
   medges=[];
-  mnodes.forEach(n=>{if(!n.c.by)return;const bl=n.c.by.toLowerCase();const t=mnodes.find(m=>m.c.id!==n.c.id&&bl.includes(m.c.name.toLowerCase().split(' ')[0])&&m.c.name.split(' ')[0].length>2);if(t)medges.push({f:n,t})});
+  mnodes.forEach(n=>{if(!n.c.by)return;const t=mnodes.find(m=>m.c.id!==n.c.id&&nameMatch(n.c.by,m.c.name));if(t)medges.push({f:n,t})});
   drawMap(canvas);
   canvas.onmousedown=e=>{ms.drag=true;ms.lx=e.clientX;ms.ly=e.clientY};
   canvas.onmouseup=()=>{ms.drag=false};
