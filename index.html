@@ -485,7 +485,7 @@ function setAv(el,name,sz){el.style.background=ac(name);el.textContent=ini(name)
 function fmtSize(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB'}
 
 // STATE
-let contacts=[],notes={},meetings={},followups={},followupNotes={},aiCache={};
+let contacts=[],notes={},meetings={},followups={},followupNotes={},followupFlaggedAt={},aiCache={};
 let curId=null,mpId=null,allMode='grid',editingId=null;
 let saveTimer=null,fuNoteSaveTimer=null;
 let ncFiles=[],mpFiles=[];  // pending file objects: {name, size, text, status}
@@ -501,6 +501,7 @@ async function load(){
   meetings=rawMeetings||SEED_MEETINGS;
   followups=(await get('cf4-fu'))||{};
   followupNotes=(await get('cf4-fu-notes'))||{};
+  followupFlaggedAt=(await get('cf4-fu-flagged'))||{};
   aiCache=(await get('cf4-ai'))||{};
   if(!contacts||!contacts.length)contacts=SEED;
   // If meetings is empty (first run with new key), seed it
@@ -516,6 +517,7 @@ async function persist(){
   await set('cf4-meetings',meetings);
   await set('cf4-fu',followups);
   await set('cf4-fu-notes',followupNotes);
+  await set('cf4-fu-flagged',followupFlaggedAt);
   await set('cf4-ai',aiCache);
 }
 
@@ -647,6 +649,12 @@ function applyFuNote(key,noteVal){
   const v=(noteVal||'').trim();
   if(v)followupNotes[key]=v;
 }
+function setFu(key,on){
+  const wasOn=!!followups[key];
+  followups[key]=on;
+  if(on&&!wasOn)followupFlaggedAt[key]=new Date().toISOString();
+  else if(!on)delete followupFlaggedAt[key];
+}
 
 // ── EDIT PROFILE ──
 function resetNcUiToNew(){
@@ -701,12 +709,12 @@ document.getElementById('nc-save').addEventListener('click',async()=>{
     return;
   }
   const c=buildNewContact();if(!c)return;
-  if(document.getElementById('nc-fu').checked){followups[ck(c)]=true;applyFuNote(ck(c),document.getElementById('nc-fu-note').value)}
+  if(document.getElementById('nc-fu').checked){setFu(ck(c),true);applyFuNote(ck(c),document.getElementById('nc-fu-note').value)}
   contacts.unshift(c);await persist();clearNcForm();home();
 });
 document.getElementById('nc-save-enrich').addEventListener('click',async()=>{
   const c=buildNewContact();if(!c)return;
-  if(document.getElementById('nc-fu').checked){followups[ck(c)]=true;applyFuNote(ck(c),document.getElementById('nc-fu-note').value)}
+  if(document.getElementById('nc-fu').checked){setFu(ck(c),true);applyFuNote(ck(c),document.getElementById('nc-fu-note').value)}
   contacts.unshift(c);await persist();clearNcForm();
   show('s-all');
   setTimeout(()=>{openPanel(c.id);setTimeout(()=>runResearch(c.id),500)},300);
@@ -797,7 +805,7 @@ document.getElementById('mp-save').addEventListener('click',async()=>{
   const key=ck(c);
   if(!meetings[key])meetings[key]=[];
   meetings[key].push({date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),notes:fullNotes,docs:docNames});
-  followups[key]=document.getElementById('mp-fu').checked;
+  setFu(key,document.getElementById('mp-fu').checked);
   applyFuNote(key,document.getElementById('mp-fu-note').value);
   await persist();closeMp();updateBadge();
   renderNmList(document.getElementById('nm-search').value);
@@ -901,7 +909,7 @@ function renderFu(){
     btn.addEventListener('click',async e=>{
       e.stopPropagation();
       const c=contacts.find(x=>x.id===parseInt(btn.dataset.id));if(!c)return;
-      followups[ck(c)]=false;await persist();updateBadge();renderFu();
+      setFu(ck(c),false);await persist();updateBadge();renderFu();
     });
   });
 }
@@ -980,7 +988,7 @@ document.getElementById('p-notes').addEventListener('input',function(){
 });
 document.getElementById('p-fu-btn').addEventListener('click',async()=>{
   if(!curId)return;const c=contacts.find(x=>x.id===curId);if(!c)return;
-  followups[ck(c)]=!followups[ck(c)];await persist();updateBadge();openPanel(curId);
+  setFu(ck(c),!followups[ck(c)]);await persist();updateBadge();openPanel(curId);
 });
 document.getElementById('p-fu-note').addEventListener('input',function(){
   if(!curId)return;
